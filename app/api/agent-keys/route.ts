@@ -11,7 +11,7 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const rows = await getDb().select().from(agentKeys).where(eq(agentKeys.userId, user.id)).all();
+  const rows = await getDb().select().from(agentKeys).where(eq(agentKeys.userId, user.id));
   const sanitized = rows.map((row) => ({
     id: row.id,
     agentName: row.agentName,

@@ -43,7 +43,7 @@ export async function resolveAgentDocument(
     .select({ id: vaults.id, name: vaults.name, userId: vaults.userId })
     .from(vaults)
     .where(eq(vaults.id, vaultId))
-    .get();
+    .then((__r) => __r[0]);
   if (!vault || vault.userId !== key.userId) {
     return { ok: false, response: NextResponse.json({ error: 'vault_not_found' }, { status: 404 }) };
   }
@@ -52,7 +52,7 @@ export async function resolveAgentDocument(
     .select({ id: vaultDocuments.id })
     .from(vaultDocuments)
     .where(and(eq(vaultDocuments.vaultId, vaultId), eq(vaultDocuments.documentId, documentId)))
-    .get();
+    .then((__r) => __r[0]);
   if (!membership) {
     return {
       ok: false,
@@ -67,7 +67,7 @@ export async function resolveAgentDocument(
     .select()
     .from(documents)
     .where(and(eq(documents.id, documentId), eq(documents.userId, key.userId)))
-    .get();
+    .then((__r) => __r[0]);
   if (!document) {
     return { ok: false, response: NextResponse.json({ error: 'document_not_found' }, { status: 404 }) };
   }

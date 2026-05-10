@@ -8,7 +8,7 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const data = await getDb().select().from(vaults).where(eq(vaults.userId, user.id)).all();
+  const data = await getDb().select().from(vaults).where(eq(vaults.userId, user.id));
   return NextResponse.json(data);
 }
 

@@ -27,7 +27,7 @@ export async function verifyAgentSession(sessionId: string | null): Promise<{ va
     .select()
     .from(agentSessions)
     .where(and(eq(agentSessions.sessionId, sessionId), gt(agentSessions.expiresAt, new Date())))
-    .get();
+    .then((__r) => __r[0]);
   if (!row) return { valid: false };
   return { valid: true, expiresAt: row.expiresAt, vaultId: row.vaultId, agentKeyId: row.agentKeyId };
 }

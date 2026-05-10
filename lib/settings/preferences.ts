@@ -37,7 +37,7 @@ export async function getPreferences(userId: number): Promise<UserPreferences> {
     .select()
     .from(userSettings)
     .where(and(eq(userSettings.userId, userId), eq(userSettings.key, PREFS_KEY)))
-    .get();
+    .then((__r) => __r[0]);
   if (!row) return { ...DEFAULT_PREFERENCES };
   try {
     return coerce(JSON.parse(row.value));
@@ -55,7 +55,7 @@ export async function updatePreferences(userId: number, patch: Partial<UserPrefe
     .select()
     .from(userSettings)
     .where(and(eq(userSettings.userId, userId), eq(userSettings.key, PREFS_KEY)))
-    .get();
+    .then((__r) => __r[0]);
   if (existing) {
     await db.update(userSettings).set({ value, updatedAt: new Date() }).where(eq(userSettings.id, existing.id));
   } else {

@@ -11,7 +11,7 @@ export async function getCurrentUser() {
     .select()
     .from(users)
     .where(eq(users.email, session.user.email))
-    .get();
+    .then((__r) => __r[0]);
     
   return user;
 }

@@ -72,7 +72,7 @@ export async function verifyAgentKey(authorization: string | null): Promise<Veri
     .select()
     .from(agentKeys)
     .where(and(eq(agentKeys.keyId, keyId), isNull(agentKeys.revokedAt)))
-    .get();
+    .then((__r) => __r[0]);
   if (!row) return null;
   if (!timingSafeEquals(row.keySecretHash, expectedHash)) return null;
   if (row.expiresAt && row.expiresAt.getTime() < Date.now()) return null;

@@ -19,7 +19,7 @@ export default async function EditRulePage({ params }: Params) {
     .select()
     .from(rules)
     .where(and(eq(rules.id, ruleId), eq(rules.userId, user.id)))
-    .get();
+    .then((__r) => __r[0]);
 
   if (!rule) notFound();
 

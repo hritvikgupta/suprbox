@@ -16,38 +16,38 @@ export default async function VaultDetailPage({ params }: { params: Promise<{ id
     .select()
     .from(vaults)
     .where(and(eq(vaults.id, Number(id)), eq(vaults.userId, user.id)))
-    .get();
+    .then((__r) => __r[0]);
 
   if (!vault) return notFound();
 
   const vaultDocs = await documentsInVault(user.id, vault.id);
   const inVaultIds = new Set(vaultDocs.map((d) => d.id));
-  const allUserDocs = await getDb().select().from(documents).where(eq(documents.userId, user.id)).all();
+  const allUserDocs = await getDb().select().from(documents).where(eq(documents.userId, user.id));
   const availableDocs = allUserDocs.filter((d) => !inVaultIds.has(d.id));
 
   const vaultRules = await getDb()
     .select()
     .from(rules)
     .where(and(eq(rules.vaultId, vault.id), eq(rules.userId, user.id)))
-    .all();
+    ;
 
   const libraryRules = await getDb()
     .select()
     .from(rules)
     .where(and(isNull(rules.vaultId), eq(rules.userId, user.id)))
-    .all();
+    ;
 
   const vaultPerms = await getDb()
     .select()
     .from(permissions)
     .where(and(eq(permissions.vaultId, vault.id), eq(permissions.userId, user.id)))
-    .all();
+    ;
 
   const vaultActivity = await getDb()
     .select()
     .from(monitorEvents)
     .where(and(eq(monitorEvents.vaultId, vault.id), eq(monitorEvents.userId, user.id)))
-    .all();
+    ;
 
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const blockedRows = await getDb()
@@ -61,14 +61,14 @@ export default async function VaultDetailPage({ params }: { params: Promise<{ id
         gt(auditLogs.createdAt, since),
       ),
     )
-    .all();
+    ;
   const blockedToday = blockedRows.length;
 
   const userKeys = await getDb()
     .select({ id: agentKeys.id, vaultIds: agentKeys.vaultIds, revokedAt: agentKeys.revokedAt })
     .from(agentKeys)
     .where(eq(agentKeys.userId, user.id))
-    .all();
+    ;
   const keysWithAccess = userKeys.filter(
     (k) => !k.revokedAt && parseVaultIds(k.vaultIds).includes(vault.id),
   ).length;

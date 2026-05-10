@@ -25,7 +25,7 @@ function iconFor(mimeType: string): string {
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  const docs = await getDb().select().from(documents).where(eq(documents.userId, user.id)).all();
+  const docs = await getDb().select().from(documents).where(eq(documents.userId, user.id));
   return NextResponse.json(docs);
 }
 
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
       .select({ id: vaults.id })
       .from(vaults)
       .where(and(eq(vaults.id, vaultId), eq(vaults.userId, user.id)))
-      .get();
+      .then((__r) => __r[0]);
     if (!vault) return NextResponse.json({ error: 'Vault not found' }, { status: 404 });
   }
 

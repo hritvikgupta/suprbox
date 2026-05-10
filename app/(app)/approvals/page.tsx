@@ -9,9 +9,9 @@ export default async function ApprovalsPage() {
   if (!user) return null;
 
   const db = getDb();
-  const rows = await db.select().from(approvals).where(eq(approvals.userId, user.id)).all();
-  const allKeys = await db.select().from(agentKeys).where(eq(agentKeys.userId, user.id)).all();
-  const allDocs = await db.select().from(documents).where(eq(documents.userId, user.id)).all();
+  const rows = await db.select().from(approvals).where(eq(approvals.userId, user.id));
+  const allKeys = await db.select().from(agentKeys).where(eq(agentKeys.userId, user.id));
+  const allDocs = await db.select().from(documents).where(eq(documents.userId, user.id));
 
   const keyById = new Map(allKeys.map((row) => [row.id, row.agentName] as const));
   const docById = new Map(allDocs.map((row) => [row.id, row.name] as const));

@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     .select({ id: vaults.id, name: vaults.name, description: vaults.description })
     .from(vaults)
     .where(inArray(vaults.id, auth.key.vaultIds))
-    .all();
+    ;
 
   return NextResponse.json({
     agent: { name: auth.key.agentName, scopes: auth.key.scopes },

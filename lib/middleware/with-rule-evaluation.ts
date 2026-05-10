@@ -47,7 +47,7 @@ function parseJson<T>(raw: string | null | undefined, fallback: T): T {
 
 export async function loadDocumentIndex(documentId: number) {
   const db = getDb();
-  const row = await db.select().from(documentIndex).where(eq(documentIndex.documentId, documentId)).get();
+  const row = await db.select().from(documentIndex).where(eq(documentIndex.documentId, documentId)).then((__r) => __r[0]);
   if (!row) return null;
   const findings = parseJson<Finding[]>(row.detectedData, []);
   const pageOffsets = parseJson<Array<[number, number]>>(row.pageOffsets, []);
@@ -73,7 +73,7 @@ export async function evaluateForRequest(input: EvaluateInput): Promise<Evaluate
         eq(rulesTable.vaultId, input.vaultId),
       ),
     )
-    .all();
+    ;
 
   const index = input.documentId ? await loadDocumentIndex(input.documentId) : null;
 
@@ -84,7 +84,7 @@ export async function evaluateForRequest(input: EvaluateInput): Promise<Evaluate
       .select({ sensitivity: documentsTable.sensitivity, tag: documentsTable.tag, tags: documentsTable.tags })
       .from(documentsTable)
       .where(eq(documentsTable.id, input.documentId))
-      .get();
+      .then((__r) => __r[0]);
     if (docRow) {
       manualSensitivity = docRow.sensitivity ?? null;
       manualTags = parseTags(docRow.tags);
@@ -152,7 +152,7 @@ export async function evaluateForRequest(input: EvaluateInput): Promise<Evaluate
         .from(approvals)
         .where(and(...conditions))
         .orderBy(desc(approvals.decidedAt))
-        .get();
+        .then((__r) => __r[0]);
       if (approved) {
         decision.outcome = 'allow';
         decision.reasons.push({ ruleId: -1, ruleTitle: `Approval #${approved.id}`, action: 'approved_bypass' });

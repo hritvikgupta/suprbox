@@ -9,12 +9,12 @@ export default async function VaultsPage() {
   if (!user) return null;
 
   const db = getDb();
-  const userVaults = await db.select().from(vaults).where(eq(vaults.userId, user.id)).all();
+  const userVaults = await db.select().from(vaults).where(eq(vaults.userId, user.id));
   const counts = await db
     .select({ vaultId: vaultDocuments.vaultId, count: sql<number>`count(*)` })
     .from(vaultDocuments)
     .groupBy(vaultDocuments.vaultId)
-    .all();
+    ;
   const countByVault = new Map(counts.map((row) => [row.vaultId, Number(row.count)] as const));
   const enriched = userVaults.map((v) => ({ ...v, docs: countByVault.get(v.id) ?? 0 }));
   return <VaultsClient initialVaults={enriched} />;

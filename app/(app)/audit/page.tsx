@@ -9,8 +9,8 @@ export default async function AuditPage() {
   if (!user) return null;
 
   const db = getDb();
-  const logs = await db.select().from(auditLogs).where(eq(auditLogs.userId, user.id)).all();
-  const keys = await db.select({ keyId: agentKeys.keyId, agentName: agentKeys.agentName }).from(agentKeys).where(eq(agentKeys.userId, user.id)).all();
+  const logs = await db.select().from(auditLogs).where(eq(auditLogs.userId, user.id));
+  const keys = await db.select({ keyId: agentKeys.keyId, agentName: agentKeys.agentName }).from(agentKeys).where(eq(agentKeys.userId, user.id));
   const nameByKey = new Map(keys.map((k) => [k.keyId, k.agentName]));
 
   return (

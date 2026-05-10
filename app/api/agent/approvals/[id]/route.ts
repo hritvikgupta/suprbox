@@ -17,7 +17,7 @@ export async function GET(request: Request, ctx: RouteContext) {
     .select()
     .from(approvals)
     .where(and(eq(approvals.id, approvalId), eq(approvals.agentKeyId, auth.key.id)))
-    .get();
+    .then((__r) => __r[0]);
   if (!row) return NextResponse.json({ error: 'approval_not_found' }, { status: 404 });
 
   return NextResponse.json({

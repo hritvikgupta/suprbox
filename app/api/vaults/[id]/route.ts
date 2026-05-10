@@ -18,7 +18,7 @@ export async function DELETE(_req: Request, ctx: RouteContext) {
     .select({ id: vaults.id })
     .from(vaults)
     .where(and(eq(vaults.id, vaultId), eq(vaults.userId, user.id)))
-    .get();
+    .then((__r) => __r[0]);
   if (!owned) return NextResponse.json({ error: 'Vault not found' }, { status: 404 });
 
   // Drop memberships only — documents stay in storage and other vaults.

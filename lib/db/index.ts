@@ -3,7 +3,7 @@ import { neon } from '@neondatabase/serverless';
 import { QueryPromise } from 'drizzle-orm/query-promise';
 import * as schema from './schema';
 
-// SQLite-style .all() / .get() shims so the existing call sites keep working
+// SQLite-style  / .then((__r) => __r[0]) shims so the existing call sites keep working
 // against the Postgres driver. drizzle-orm/pg-core query builders all extend
 // QueryPromise, so these prototype additions cover select/insert/update/delete.
 type AnyProto = Record<string, unknown>;

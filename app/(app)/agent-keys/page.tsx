@@ -9,8 +9,8 @@ export default async function AgentKeysPage() {
   const user = await getCurrentUser();
   if (!user) return null;
 
-  const rows = await getDb().select().from(agentKeys).where(eq(agentKeys.userId, user.id)).all();
-  const userVaults = await getDb().select().from(vaults).where(eq(vaults.userId, user.id)).all();
+  const rows = await getDb().select().from(agentKeys).where(eq(agentKeys.userId, user.id));
+  const userVaults = await getDb().select().from(vaults).where(eq(vaults.userId, user.id));
 
   const initial = rows.map((row) => ({
     id: row.id,

@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     }
 
     const db = getDb();
-    const existing = await db.select().from(users).where(eq(users.email, email)).get();
+    const existing = await db.select().from(users).where(eq(users.email, email)).then((__r) => __r[0]);
     if (existing) {
       return NextResponse.json({ error: 'Email already exists' }, { status: 409 });
     }

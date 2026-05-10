@@ -18,17 +18,17 @@ export async function seedDemoData(options: SeedOptions = {}): Promise<SeedResul
 
   const db = getDb();
 
-  let user = await db.select().from(users).where(eq(users.email, email)).get();
+  let user = await db.select().from(users).where(eq(users.email, email)).then((__r) => __r[0]);
   if (!user) {
     const passwordHash = await bcrypt.hash(password, 10);
     await db.insert(users).values({ email, name, passwordHash });
-    user = await db.select().from(users).where(eq(users.email, email)).get();
+    user = await db.select().from(users).where(eq(users.email, email)).then((__r) => __r[0]);
   }
   if (!user) throw new Error('Failed to create or load seed user.');
 
   const userId = user.id;
 
-  const existingVaults = await db.select().from(vaults).where(eq(vaults.userId, userId)).all();
+  const existingVaults = await db.select().from(vaults).where(eq(vaults.userId, userId));
   if (existingVaults.length > 0) {
     return { userId, email, alreadySeeded: true };
   }
@@ -43,7 +43,7 @@ export async function seedDemoData(options: SeedOptions = {}): Promise<SeedResul
   ];
   await db.insert(vaults).values(vaultData.map((v) => ({ ...v, userId })));
 
-  const allVaults = await db.select().from(vaults).where(eq(vaults.userId, userId)).all();
+  const allVaults = await db.select().from(vaults).where(eq(vaults.userId, userId));
   const financeVault = allVaults.find((v) => v.name === 'Finance');
   const hrVault = allVaults.find((v) => v.name === 'HR & People');
   const legalVault = allVaults.find((v) => v.name === 'Legal');

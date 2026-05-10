@@ -17,27 +17,27 @@ export default async function DashboardPage() {
   if (!user) return null;
 
   const db = getDb();
-  const userVaults = await db.select().from(vaults).where(eq(vaults.userId, user.id)).all();
+  const userVaults = await db.select().from(vaults).where(eq(vaults.userId, user.id));
   const events = await db
     .select()
     .from(monitorEvents)
     .where(eq(monitorEvents.userId, user.id))
     .orderBy(desc(monitorEvents.createdAt))
     .limit(5)
-    .all();
+    ;
   const userKeys = await db
     .select({ keyId: agentKeys.keyId, agentName: agentKeys.agentName })
     .from(agentKeys)
     .where(eq(agentKeys.userId, user.id))
-    .all();
+    ;
   const agentNameByKey = new Map(userKeys.map((k) => [k.keyId, k.agentName]));
 
-  const userDocs = await db.select({ id: documents.id }).from(documents).where(eq(documents.userId, user.id)).all();
+  const userDocs = await db.select({ id: documents.id }).from(documents).where(eq(documents.userId, user.id));
   const totalDocs = userDocs.length;
 
   const vaultIds = userVaults.map((v) => v.id);
   const vaultMembership = vaultIds.length
-    ? await db.select({ vaultId: vaultDocuments.vaultId, documentId: vaultDocuments.documentId }).from(vaultDocuments).where(inArray(vaultDocuments.vaultId, vaultIds)).all()
+    ? await db.select({ vaultId: vaultDocuments.vaultId, documentId: vaultDocuments.documentId }).from(vaultDocuments).where(inArray(vaultDocuments.vaultId, vaultIds))
     : [];
   const docsPerVault = new Map<number, number>();
   for (const row of vaultMembership) {
@@ -50,7 +50,7 @@ export default async function DashboardPage() {
     .select({ id: auditLogs.id })
     .from(auditLogs)
     .where(and(eq(auditLogs.userId, user.id), gt(auditLogs.createdAt, startOfToday)))
-    .all();
+    ;
   const accessesToday = accessesTodayRows.length;
 
   const startOfYesterday = new Date(startOfToday);
@@ -59,7 +59,7 @@ export default async function DashboardPage() {
     .select({ id: auditLogs.id, createdAt: auditLogs.createdAt })
     .from(auditLogs)
     .where(and(eq(auditLogs.userId, user.id), gt(auditLogs.createdAt, startOfYesterday)))
-    .all();
+    ;
   const accessesYesterday = accessesYesterdayRows.filter((r) => r.createdAt && r.createdAt < startOfToday).length;
   const yesterdayDelta = accessesToday - accessesYesterday;
 
@@ -67,7 +67,7 @@ export default async function DashboardPage() {
     .select({ id: approvals.id })
     .from(approvals)
     .where(and(eq(approvals.userId, user.id), eq(approvals.status, 'pending')))
-    .all();
+    ;
   const pendingCount = pendingRows.length;
 
   const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
@@ -75,7 +75,7 @@ export default async function DashboardPage() {
     .select({ id: auditLogs.id })
     .from(auditLogs)
     .where(and(eq(auditLogs.userId, user.id), eq(auditLogs.result, 'Denied'), gt(auditLogs.createdAt, since24h)))
-    .all();
+    ;
   const blockedCount = blockedRows.length;
 
   return (

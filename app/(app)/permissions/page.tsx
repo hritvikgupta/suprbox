@@ -7,8 +7,8 @@ export default async function PermissionsPage() {
   const user = await getCurrentUser();
   if (!user) return null;
 
-  const userVaults = await getDb().select().from(vaults).where(eq(vaults.userId, user.id)).all();
-  const userPerms = await getDb().select().from(permissions).where(eq(permissions.userId, user.id)).all();
+  const userVaults = await getDb().select().from(vaults).where(eq(vaults.userId, user.id));
+  const userPerms = await getDb().select().from(permissions).where(eq(permissions.userId, user.id));
 
   const vaultNames = Object.fromEntries(userVaults.map((v) => [v.id, v.name]));
   const permCols = userVaults.map((v) => v.name);

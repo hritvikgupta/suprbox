@@ -27,7 +27,7 @@ export async function POST(_req: Request, ctx: RouteContext) {
     .select()
     .from(documents)
     .where(and(eq(documents.id, documentId), eq(documents.userId, user.id)))
-    .get();
+    .then((__r) => __r[0]);
   if (!document) return NextResponse.json({ error: 'Document not found' }, { status: 404 });
 
   const blob = await readBlob(documentId);

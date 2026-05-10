@@ -8,8 +8,8 @@ export default async function RulesPage() {
   const user = await getCurrentUser();
   if (!user) return null;
 
-  const userRules = await getDb().select().from(rules).where(and(eq(rules.userId, user.id), isNull(rules.vaultId))).all();
-  const userVaults = await getDb().select().from(vaults).where(eq(vaults.userId, user.id)).all();
+  const userRules = await getDb().select().from(rules).where(and(eq(rules.userId, user.id), isNull(rules.vaultId)));
+  const userVaults = await getDb().select().from(vaults).where(eq(vaults.userId, user.id));
 
   return <RulesClient initialRules={userRules} userVaults={userVaults} />;
 }

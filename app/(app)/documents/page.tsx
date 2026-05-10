@@ -10,8 +10,8 @@ export default async function DocumentsPage() {
   if (!user) return null;
 
   const db = getDb();
-  const docs = await db.select().from(documents).where(eq(documents.userId, user.id)).all();
-  const userVaults = await db.select().from(vaults).where(eq(vaults.userId, user.id)).all();
+  const docs = await db.select().from(documents).where(eq(documents.userId, user.id));
+  const userVaults = await db.select().from(vaults).where(eq(vaults.userId, user.id));
   const vaultNameById = Object.fromEntries(userVaults.map((v) => [v.id, v.name] as const));
   const memberships = await vaultsForDocumentsBulk(docs.map((d) => d.id));
 

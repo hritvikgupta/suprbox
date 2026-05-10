@@ -20,7 +20,7 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const data = await getDb().select().from(rules).where(eq(rules.userId, user.id)).all();
+  const data = await getDb().select().from(rules).where(eq(rules.userId, user.id));
   return NextResponse.json(data);
 }
 
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
       .select({ id: vaults.id })
       .from(vaults)
       .where(and(eq(vaults.id, input.vaultId), eq(vaults.userId, user.id)))
-      .get();
+      .then((__r) => __r[0]);
 
     if (!vault) {
       return NextResponse.json({ error: 'Vault not found' }, { status: 404 });
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       .select()
       .from(rules)
       .where(and(eq(rules.id, input.sourceRuleId), eq(rules.userId, user.id)))
-      .get();
+      .then((__r) => __r[0]);
 
     if (!sourceRule) {
       return NextResponse.json({ error: 'Rule not found' }, { status: 404 });

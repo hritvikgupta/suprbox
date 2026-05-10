@@ -7,7 +7,7 @@ export async function vaultsForDocument(documentId: number): Promise<number[]> {
     .select({ vaultId: vaultDocuments.vaultId })
     .from(vaultDocuments)
     .where(eq(vaultDocuments.documentId, documentId))
-    .all();
+    ;
   return rows.map((row) => row.vaultId);
 }
 
@@ -31,7 +31,7 @@ export async function documentsInVault(userId: number, vaultId: number) {
     .from(vaultDocuments)
     .innerJoin(documents, eq(vaultDocuments.documentId, documents.id))
     .where(and(eq(vaultDocuments.vaultId, vaultId), eq(documents.userId, userId)))
-    .all();
+    ;
 }
 
 export async function addDocumentToVault(userId: number, vaultId: number, documentId: number) {
@@ -40,13 +40,13 @@ export async function addDocumentToVault(userId: number, vaultId: number, docume
     .select({ id: vaults.id })
     .from(vaults)
     .where(and(eq(vaults.id, vaultId), eq(vaults.userId, userId)))
-    .get();
+    .then((__r) => __r[0]);
   if (!ownsVault) throw new Error('vault_not_found');
   const ownsDoc = await db
     .select({ id: documents.id })
     .from(documents)
     .where(and(eq(documents.id, documentId), eq(documents.userId, userId)))
-    .get();
+    .then((__r) => __r[0]);
   if (!ownsDoc) throw new Error('document_not_found');
   try {
     await db.insert(vaultDocuments).values({ vaultId, documentId });
@@ -61,7 +61,7 @@ export async function removeDocumentFromVault(userId: number, vaultId: number, d
     .select({ id: vaults.id })
     .from(vaults)
     .where(and(eq(vaults.id, vaultId), eq(vaults.userId, userId)))
-    .get();
+    .then((__r) => __r[0]);
   if (!ownsVault) throw new Error('vault_not_found');
   await db
     .delete(vaultDocuments)
@@ -74,7 +74,7 @@ export async function vaultsForDocumentsBulk(documentIds: number[]): Promise<Map
     .select({ documentId: vaultDocuments.documentId, vaultId: vaultDocuments.vaultId })
     .from(vaultDocuments)
     .where(inArray(vaultDocuments.documentId, documentIds))
-    .all();
+    ;
   const out = new Map<number, number[]>();
   for (const row of rows) {
     if (!out.has(row.documentId)) out.set(row.documentId, []);

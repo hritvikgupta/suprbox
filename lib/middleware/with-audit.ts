@@ -89,7 +89,7 @@ export async function countRecentAgentReads(agentKey: string, sinceMs: number): 
     .select({ id: auditLogs.id })
     .from(auditLogs)
     .where(and(eq(auditLogs.key, agentKey), gt(auditLogs.createdAt, sinceDate)))
-    .all();
+    ;
   return rows.length;
 }
 
@@ -100,6 +100,6 @@ export async function countRecentVaultReads(vaultName: string, sinceMs: number):
     .select({ id: auditLogs.id })
     .from(auditLogs)
     .where(and(eq(auditLogs.vault, vaultName), gt(auditLogs.createdAt, sinceDate)))
-    .all();
+    ;
   return rows.length;
 }

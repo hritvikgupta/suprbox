@@ -26,7 +26,7 @@ export const {
           .select()
           .from(users)
           .where(eq(users.email, credentials.email as string))
-          .get();
+          .then((__r) => __r[0]);
 
         if (!user) return null;
 

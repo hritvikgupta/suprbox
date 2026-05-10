@@ -8,7 +8,7 @@ export default async function MonitorPage() {
   const user = await getCurrentUser();
   if (!user) return null;
 
-  const events = await getDb().select().from(monitorEvents).where(eq(monitorEvents.userId, user.id)).all();
+  const events = await getDb().select().from(monitorEvents).where(eq(monitorEvents.userId, user.id));
 
   return (
     <div className="p-4">

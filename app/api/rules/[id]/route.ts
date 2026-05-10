@@ -12,7 +12,7 @@ async function loadOwnedRule(userId: number, id: number) {
     .select()
     .from(rules)
     .where(and(eq(rules.id, id), eq(rules.userId, userId)))
-    .get();
+    .then((__r) => __r[0]);
 }
 
 export async function GET(_req: Request, ctx: RouteContext) {

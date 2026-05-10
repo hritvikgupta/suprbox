@@ -25,7 +25,7 @@ export async function GET(request: Request, ctx: RouteContext) {
     .select({ id: vaults.id, name: vaults.name })
     .from(vaults)
     .where(and(eq(vaults.id, vaultId), eq(vaults.userId, auth.key.userId)))
-    .get();
+    .then((__r) => __r[0]);
   if (!vault) return NextResponse.json({ error: 'vault_not_found' }, { status: 404 });
 
   const docs = await documentsInVault(auth.key.userId, vaultId);

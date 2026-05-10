@@ -43,7 +43,7 @@ export async function indexDocument(input: IndexDocumentInput) {
     .select()
     .from(documentIndex)
     .where(eq(documentIndex.documentId, input.documentId))
-    .get();
+    .then((__r) => __r[0]);
 
   const row = {
     documentId: input.documentId,

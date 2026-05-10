@@ -22,7 +22,7 @@ async function vaultSessionTtlCap(userId: number, vaultId: number): Promise<numb
     .select()
     .from(rulesTable)
     .where(and(eq(rulesTable.userId, userId), eq(rulesTable.vaultId, vaultId), eq(rulesTable.ruleType, 'session-ttl')))
-    .all();
+    ;
   let cap: number | null = null;
   for (const rule of rows) {
     if (!rule.active) continue;

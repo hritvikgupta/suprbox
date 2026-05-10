@@ -21,7 +21,7 @@ export async function getSensitivityLevels(userId: number): Promise<string[]> {
     .select()
     .from(userSettings)
     .where(and(eq(userSettings.userId, userId), eq(userSettings.key, SENSITIVITY_KEY)))
-    .get();
+    .then((__r) => __r[0]);
   if (!row) return [...DEFAULT_SENSITIVITY_LEVELS];
   try {
     const parsed = JSON.parse(row.value);
@@ -40,7 +40,7 @@ export async function setSensitivityLevels(userId: number, levels: string[]): Pr
     .select()
     .from(userSettings)
     .where(and(eq(userSettings.userId, userId), eq(userSettings.key, SENSITIVITY_KEY)))
-    .get();
+    .then((__r) => __r[0]);
   if (existing) {
     await db.update(userSettings).set({ value, updatedAt: new Date() }).where(eq(userSettings.id, existing.id));
   } else {
@@ -59,7 +59,7 @@ export async function addSensitivityLevel(userId: number, level: string): Promis
 }
 
 export async function getDistinctTags(userId: number): Promise<string[]> {
-  const rows = await getDb().select({ tags: documents.tags }).from(documents).where(eq(documents.userId, userId)).all();
+  const rows = await getDb().select({ tags: documents.tags }).from(documents).where(eq(documents.userId, userId));
   const set = new Set<string>();
   for (const row of rows) {
     for (const tag of parseTags(row.tags)) set.add(tag);
@@ -72,7 +72,7 @@ export async function getDistinctSensitivities(userId: number): Promise<string[]
     .select({ sensitivity: documents.sensitivity, tag: documents.tag })
     .from(documents)
     .where(eq(documents.userId, userId))
-    .all();
+    ;
   const set = new Set<string>();
   for (const row of rows) {
     if (row.sensitivity) set.add(row.sensitivity);
