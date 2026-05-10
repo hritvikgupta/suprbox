@@ -36,8 +36,8 @@
   ],
   "exclude": [
     "node_modules",
-    "agent-demo",
-    "sdk",
-    "scripts"
+    "agent-demo/**/*",
+    "sdk/**/*",
+    "scripts/**/*"
   ]
 }
