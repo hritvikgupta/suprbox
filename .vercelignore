@@ -1,0 +1,6 @@
+agent-demo
+sdk
+scripts
+sqlite.db
+*.bak
+*.tsx.bak
