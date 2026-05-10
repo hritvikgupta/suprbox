@@ -1,6 +1,7 @@
-import { eq } from 'drizzle-orm';
+import { eq, isNotNull } from 'drizzle-orm';
 import { getDb } from '../lib/db';
-import { documentBlobs, documents } from '../lib/db/schema';
+import { documents } from '../lib/db/schema';
+import { readBlob } from '../lib/documents/storage';
 import { indexDocument } from '../lib/documents/index-doc';
 
 const TAG_TO_CLASS: Record<string, string> = {
@@ -11,15 +12,18 @@ const TAG_TO_CLASS: Record<string, string> = {
 
 async function main() {
   const db = getDb();
-  const blobs = await db.select().from(documentBlobs).all();
-  console.log(`Re-indexing ${blobs.length} documents...`);
+  const docs = await db
+    .select({ id: documents.id, name: documents.name, tag: documents.tag })
+    .from(documents)
+    .where(isNotNull(documents.objectKey));
+  console.log(`Re-indexing ${docs.length} documents...`);
 
-  for (const blob of blobs) {
-    const document = await db.select().from(documents).where(eq(documents.id, blob.documentId)).get();
-    if (!document) continue;
+  for (const document of docs) {
+    const blob = await readBlob(document.id);
+    if (!blob) continue;
 
     const result = await indexDocument({
-      documentId: blob.documentId,
+      documentId: document.id,
       buffer: Buffer.from(blob.content),
       mimeType: blob.mimeType,
       filename: document.name,
@@ -28,8 +32,11 @@ async function main() {
     if (result.inferredSensitivity && result.inferredSensitivity !== document.tag) {
       await db
         .update(documents)
-        .set({ tag: result.inferredSensitivity, tagClass: TAG_TO_CLASS[result.inferredSensitivity] || 'tag-internal' })
-        .where(eq(documents.id, blob.documentId));
+        .set({
+          tag: result.inferredSensitivity,
+          tagClass: TAG_TO_CLASS[result.inferredSensitivity] || 'tag-internal',
+        })
+        .where(eq(documents.id, document.id));
     }
 
     console.log(`  ${document.name} → ${result.inferredSensitivity} [${result.detectedTypes.join(', ') || 'no PII'}]`);

@@ -117,18 +117,16 @@ export default function AppLayout({
           }}
         >
           <div
-            className="grid place-items-center text-white font-bold text-[11px] tracking-wide"
             style={{
-              width: '22px',
-              height: '22px',
-              borderRadius: '5px',
-              background: 'var(--ink)',
+              color: 'var(--ink)',
+              fontFamily: 'Inter, system-ui, sans-serif',
+              fontSize: '20px',
+              fontWeight: 400,
+              letterSpacing: '-0.04em',
+              lineHeight: 1,
             }}
           >
-            S
-          </div>
-          <div className="font-semibold tracking-tight" style={{ color: 'var(--ink)' }}>
-            Supr<b className="font-bold">box</b>
+            suprbox
           </div>
         </div>
         <div className="flex items-center text-[12px]" style={{ color: 'var(--muted)' }}>

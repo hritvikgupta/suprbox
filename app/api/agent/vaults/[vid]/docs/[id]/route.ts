@@ -236,7 +236,7 @@ export async function POST(request: Request, ctx: RouteContext) {
   }
   const buffer = Buffer.from(body.content, 'utf-8');
   const mimeType = typeof body.mimeType === 'string' ? body.mimeType : 'text/plain';
-  await storeBlob({ documentId: document.id, mimeType, buffer });
+  await storeBlob({ documentId: document.id, userId: auth.key.userId, mimeType, buffer });
   await indexDocument({ documentId: document.id, buffer, mimeType, filename: document.name });
 
   const db = getDb();

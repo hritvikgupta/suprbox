@@ -92,7 +92,7 @@ export async function POST(request: Request) {
     })
     .returning();
 
-  await storeBlob({ documentId: created.id, mimeType, buffer });
+  await storeBlob({ documentId: created.id, userId: user.id, mimeType, buffer });
   const indexed = await indexDocument({ documentId: created.id, buffer, mimeType, filename: file.name });
 
   if (!sensitivity && indexed.inferredSensitivity && indexed.inferredSensitivity !== created.tag) {

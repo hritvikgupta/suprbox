@@ -1,10 +1,15 @@
+import { config } from 'dotenv';
+config({ path: '.env.local' });
+config(); // also load .env if present
 import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
   schema: './lib/db/schema.ts',
-  out: './lib/db/migrations',
-  dialect: 'sqlite',
+  out: './drizzle',
+  dialect: 'postgresql',
   dbCredentials: {
-    url: './sqlite.db',
+    url: process.env.DATABASE_URL!,
   },
+  verbose: true,
+  strict: true,
 });

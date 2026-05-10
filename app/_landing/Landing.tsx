@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import './landing.css';
 import ScrollStage from './ScrollStage';
 import BoxScene from './BoxScene';
@@ -10,19 +11,27 @@ function TopNav() {
   return (
     <header className="topnav">
       <div className="brand-cell">
-        <BrandMark />
-        <span className="brand-name">suprbox</span>
+        <span
+          className="brand-name"
+          style={{
+            fontFamily: 'Inter, system-ui, sans-serif',
+            fontSize: '24px',
+            fontWeight: 400,
+            letterSpacing: '-0.04em',
+            lineHeight: 1,
+          }}
+        >
+          suprbox
+        </span>
       </div>
       <ul className="links">
-        <li>Product <span className="chev">▾</span></li>
-        <li>Resources <span className="chev">▾</span></li>
-        <li>Docs</li>
-        <li>Changelog</li>
-        <li>Pricing</li>
+        <li><Link href="/docs">Docs</Link></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#pricing">Pricing</a></li>
       </ul>
       <div className="cta-cell">
-        <button className="kbd-btn solid">Launch App <span className="kbd">L</span></button>
-        <button className="kbd-btn">Get Demo <span className="kbd">G</span></button>
+        <Link href="/login" className="kbd-btn solid">Launch App <span className="kbd">L</span></Link>
+        <Link href="/register" className="kbd-btn">Get Demo <span className="kbd">G</span></Link>
       </div>
     </header>
   );
@@ -56,17 +65,17 @@ function Hero() {
   return (
     <section className="hero-card" data-screen-label="Hero">
       <h1>
-        The <span className="hl">secure data storage</span> for{' '}
-        <span className="hl">Autonomous AI Agents</span>
+        <span className="hl">Secure your data</span> from{' '}
+        <span className="hl">autonomous AI agents</span>.
       </h1>
       <p className="lede">
-        Suprbox is a purpose-built gateway where every agent request is identified,
-        evaluated against your rules, and logged. Every byte encrypted. Every action signed.
-        Self-hostable, and built for scale.
+        Suprbox sits between your documents and any AI agent that wants to read them.
+        Every request is identified, evaluated against your rules, and logged — before
+        a single byte leaves the vault.
       </p>
       <div className="cta-row">
-        <button className="kbd-btn solid">Start free <span className="kbd">S</span></button>
-        <button className="kbd-btn">Documentation <span className="kbd">D</span></button>
+        <Link href="/register" className="kbd-btn solid">Start free <span className="kbd">S</span></Link>
+        <Link href="/docs" className="kbd-btn">Documentation <span className="kbd">D</span></Link>
       </div>
 
       <div className="logo-wall-label">Works with the agents you already build with</div>
@@ -340,13 +349,22 @@ function Pricing() {
                 </li>
               ))}
             </ul>
-            <button
-              className={tier.featured ? 'kbd-btn solid tier-cta' : 'kbd-btn tier-cta'}
-              disabled={tier.cta === 'Coming soon'}
-              style={tier.cta === 'Coming soon' ? { opacity: 0.6, cursor: 'not-allowed' } : undefined}
-            >
-              {tier.cta}
-            </button>
+            {tier.cta === 'Coming soon' ? (
+              <button
+                className={tier.featured ? 'kbd-btn solid tier-cta' : 'kbd-btn tier-cta'}
+                disabled
+                style={{ opacity: 0.6, cursor: 'not-allowed' }}
+              >
+                {tier.cta}
+              </button>
+            ) : (
+              <Link
+                href="/register"
+                className={tier.featured ? 'kbd-btn solid tier-cta' : 'kbd-btn tier-cta'}
+              >
+                {tier.cta}
+              </Link>
+            )}
           </div>
         ))}
       </div>
@@ -363,8 +381,8 @@ function FinalCTA() {
       </h2>
       <p className="final-sub">Spin up a vault in two minutes. Audit your first agent request in three.</p>
       <div className="final-cta-row">
-        <button className="kbd-btn solid">Open the app</button>
-        <button className="kbd-btn">Book a demo</button>
+        <Link href="/login" className="kbd-btn solid">Open the app</Link>
+        <a href="mailto:hello@suprbox.com" className="kbd-btn">Book a demo</a>
       </div>
     </section>
   );
@@ -374,8 +392,17 @@ function Footer() {
   return (
     <footer className="footer">
       <div className="brand-block">
-        <div className="mono-big" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-          <BrandMark />
+        <div
+          style={{
+            fontFamily: 'Inter, system-ui, sans-serif',
+            fontSize: '28px',
+            fontWeight: 400,
+            letterSpacing: '-0.04em',
+            lineHeight: 1,
+            color: 'var(--ink)',
+            marginBottom: 10,
+          }}
+        >
           suprbox
         </div>
         <div>The secure storage fabric for autonomous agents.</div>

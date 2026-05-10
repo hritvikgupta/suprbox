@@ -1217,14 +1217,29 @@ export default function DocsPage() {
     <div className="docs-body">
       <div className="docs-app">
         <aside className="sidenav">
-          <div className="brand">
-            <div className="brand-mark">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
+          <div className="brand" style={{ alignItems: 'baseline', paddingBottom: 22 }}>
+            <div
+              style={{
+                fontFamily: 'Inter, system-ui, sans-serif',
+                fontSize: '24px',
+                fontWeight: 400,
+                letterSpacing: '-0.04em',
+                lineHeight: 1,
+                color: 'var(--ink)',
+              }}
+            >
+              suprbox
             </div>
-            <div className="brand-name">Suprbox <span>docs</span></div>
+            <span
+              style={{
+                color: 'var(--ink-4)',
+                fontFamily: '"JetBrains Mono", monospace',
+                fontSize: 11,
+                marginLeft: 8,
+              }}
+            >
+              docs
+            </span>
           </div>
 
           <div className="doc-search">

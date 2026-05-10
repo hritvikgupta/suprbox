@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Shield } from 'lucide-react';
+
 
 export default function RegisterPage() {
   const [name, setName] = useState('');
@@ -38,25 +38,19 @@ export default function RegisterPage() {
   return (
     <div className="flex items-center justify-center min-h-screen" style={{ background: 'var(--bg)' }}>
       <div className="w-full max-w-sm p-8" style={{ background: 'var(--surface)', border: '0.5px solid var(--line)', borderRadius: 'var(--radius)' }}>
-        <div className="flex items-center justify-center mb-8">
-          <div
-            className="grid place-items-center"
-            style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '8px',
-              background: '#1a1a1a',
-              color: '#fff',
-              fontFamily: '"IBM Plex Mono", ui-monospace, monospace',
-              fontSize: '20px',
-              fontWeight: 700,
-              letterSpacing: '-0.02em',
-            }}
-          >
-            S
-          </div>
-        </div>
-        <h1 className="text-center text-lg font-semibold tracking-tight mb-1" style={{ color: 'var(--ink)' }}>Suprbox</h1>
+        <h1
+          className="text-center mb-1 mt-2"
+          style={{
+            color: 'var(--ink)',
+            fontFamily: 'Inter, system-ui, sans-serif',
+            fontSize: '38px',
+            fontWeight: 400,
+            letterSpacing: '-0.04em',
+            lineHeight: 1,
+          }}
+        >
+          suprbox
+        </h1>
         <p className="text-center text-xs mb-6" style={{ color: 'var(--muted)' }}>Create your secure workspace</p>
 
         {error && (

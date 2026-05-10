@@ -476,10 +476,12 @@ function IlloSessionTtl() {
           const angle = (i / 24) * 360 - 90;
           const len = i % 6 === 0 ? 12 : 6;
           const r = 60;
-          const x1 = 65 + Math.cos((angle * Math.PI) / 180) * r;
-          const y1 = 65 + Math.sin((angle * Math.PI) / 180) * r;
-          const x2 = 65 + Math.cos((angle * Math.PI) / 180) * (r - len);
-          const y2 = 65 + Math.sin((angle * Math.PI) / 180) * (r - len);
+          const rad = (angle * Math.PI) / 180;
+          const round = (n: number) => Number(n.toFixed(3));
+          const x1 = round(65 + Math.cos(rad) * r);
+          const y1 = round(65 + Math.sin(rad) * r);
+          const x2 = round(65 + Math.cos(rad) * (r - len));
+          const y2 = round(65 + Math.sin(rad) * (r - len));
           return (
             <svg
               key={i}
