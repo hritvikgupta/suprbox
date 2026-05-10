@@ -6,11 +6,13 @@ import './landing.css';
 import ScrollStage from './ScrollStage';
 import BoxScene from './BoxScene';
 import FeaturesSection from './Features';
+import SuperboxPipeline from './SuperboxPipeline';
 
 function TopNav() {
   return (
     <header className="topnav">
-      <div className="brand-cell">
+      <div className="brand-cell" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <img src="/suprbox-icon-black.png" alt="" width={22} height={22} style={{ display: 'block' }} />
         <span
           className="brand-name"
           style={{
@@ -109,44 +111,7 @@ function RequestFlow() {
         </p>
       </div>
 
-      <div className="flow-board">
-        <div className="flow-col">
-          <div className="flow-tag">REQUEST · 01</div>
-          <div className="flow-h">Your agent asks</div>
-          <div className="flow-card">
-            <div className="flow-line"><span className="flow-label">Who</span> Sales research bot</div>
-            <div className="flow-line"><span className="flow-label">Wants</span> to read a document</div>
-            <div className="flow-line"><span className="flow-label">Where</span> Finance vault</div>
-            <div className="flow-line"><span className="flow-label">Doc</span> Q3-financials.pdf</div>
-          </div>
-          <div className="flow-meta">identified by api key</div>
-        </div>
-
-        <div className="flow-col">
-          <div className="flow-tag">GATE · 02</div>
-          <div className="flow-h">Suprbox checks</div>
-          <ul className="flow-checks">
-            <li><span className="ok">✓</span> The agent is who it says it is</li>
-            <li><span className="ok">✓</span> It is allowed in this vault</li>
-            <li><span className="warn">!</span> The document is marked Confidential</li>
-            <li><span className="ok">✓</span> It hasn’t hit its hourly limit</li>
-            <li><span className="ok">✓</span> Every check is recorded</li>
-          </ul>
-          <div className="flow-meta">identity · rules · audit log</div>
-        </div>
-
-        <div className="flow-col">
-          <div className="flow-tag">RESPONSE · 03</div>
-          <div className="flow-h">The agent is told</div>
-          <div className="flow-card">
-            <div className="flow-line"><span className="flow-label">Status</span> <span className="pill warn-pill">Pending approval</span></div>
-            <div className="flow-line"><span className="flow-label">Why</span> Document is Confidential</div>
-            <div className="flow-line"><span className="flow-label">Next</span> A human will approve or deny</div>
-            <div className="flow-line"><span className="flow-label">Logged</span> Yes — visible in the audit log</div>
-          </div>
-          <div className="flow-meta">no data leaves until approved</div>
-        </div>
-      </div>
+      <SuperboxPipeline />
     </section>
   );
 }
@@ -322,7 +287,7 @@ const tiers = [
 
 function Pricing() {
   return (
-    <section className="pricing-section">
+    <section id="pricing" className="pricing-section">
       <div className="pricing-head">
         <div className="features-eyebrow">FIG.05 · PRICING</div>
         <h2>Three tiers. No surprises.</h2>
@@ -394,6 +359,9 @@ function Footer() {
       <div className="brand-block">
         <div
           style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
             fontFamily: 'Inter, system-ui, sans-serif',
             fontSize: '28px',
             fontWeight: 400,
@@ -403,7 +371,8 @@ function Footer() {
             marginBottom: 10,
           }}
         >
-          suprbox
+          <img src="/suprbox-icon-black.png" alt="" width={26} height={26} style={{ display: 'block' }} />
+          <span>suprbox</span>
         </div>
         <div>The secure storage fabric for autonomous agents.</div>
         <div
@@ -421,27 +390,22 @@ function Footer() {
       <div>
         <h4>Product</h4>
         <ul>
-          <li>Overview</li>
-          <li>Security</li>
-          <li>SDK</li>
-          <li>Changelog</li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><Link href="/login">Launch app</Link></li>
         </ul>
       </div>
       <div>
         <h4>Resources</h4>
         <ul>
-          <li>Docs</li>
-          <li>Whitepaper</li>
-          <li>Status</li>
-          <li>Blog</li>
+          <li><Link href="/docs">Docs</Link></li>
+          <li><Link href="/register">Get started</Link></li>
         </ul>
       </div>
       <div>
         <h4>Company</h4>
         <ul>
-          <li>About</li>
-          <li>Careers</li>
-          <li>Contact</li>
+          <li><a href="mailto:hello@suprbox.com">Contact</a></li>
         </ul>
       </div>
     </footer>

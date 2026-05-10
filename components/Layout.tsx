@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { signOut } from 'next-auth/react';
 import {
-  Search,
   Sun,
   Moon,
   Book,
@@ -27,7 +26,7 @@ const sections = [
     title: 'Workspace',
     items: [
       { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
-      { label: 'Vaults', to: '/vaults', icon: Archive, badge: '6' },
+      { label: 'Vaults', to: '/vaults', icon: Archive },
       { label: 'Documents', to: '/documents', icon: Files },
     ],
   },
@@ -118,6 +117,9 @@ export default function AppLayout({
         >
           <div
             style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 7,
               color: 'var(--ink)',
               fontFamily: 'Inter, system-ui, sans-serif',
               fontSize: '20px',
@@ -126,7 +128,8 @@ export default function AppLayout({
               lineHeight: 1,
             }}
           >
-            suprbox
+            <img src="/suprbox-icon-black.png" alt="" width={18} height={18} style={{ display: 'block' }} />
+            <span>suprbox</span>
           </div>
         </div>
         <div className="flex items-center text-[12px]" style={{ color: 'var(--muted)' }}>
@@ -146,25 +149,6 @@ export default function AppLayout({
           background: 'var(--surface)',
         }}
       >
-        <div className="px-3 pt-3 pb-2 shrink-0" style={{ borderBottom: '0.5px solid var(--line)' }}>
-          <div
-            className="flex items-center gap-2 cursor-text"
-            style={{
-              height: '28px',
-              padding: '0 10px',
-              background: 'var(--surface-sunk)',
-              border: '0.5px solid var(--line)',
-              borderRadius: '6px',
-              color: 'var(--muted)',
-            }}
-          >
-            <Search size={14} />
-            <span className="flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-[12px]">
-              Search...
-            </span>
-          </div>
-        </div>
-
         <nav className="flex-1 overflow-y-auto py-2">
           {sections.map((section, si) => (
             <div key={section.title}>

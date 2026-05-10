@@ -539,7 +539,7 @@ function FeatureCard({
 
 export default function FeaturesSection() {
   return (
-    <section className="features">
+    <section id="features" className="features">
       <div className="features-head">
         <div className="features-eyebrow">FIG.02 · POLICY PRIMITIVES</div>
         <h2>Nine rule types. Every guardrail an agent needs.</h2>

@@ -1220,6 +1220,9 @@ export default function DocsPage() {
           <div className="brand" style={{ alignItems: 'baseline', paddingBottom: 22 }}>
             <div
               style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
                 fontFamily: 'Inter, system-ui, sans-serif',
                 fontSize: '24px',
                 fontWeight: 400,
@@ -1228,7 +1231,8 @@ export default function DocsPage() {
                 color: 'var(--ink)',
               }}
             >
-              suprbox
+              <img src="/suprbox-icon-black.png" alt="" width={22} height={22} style={{ display: 'block' }} />
+              <span>suprbox</span>
             </div>
             <span
               style={{

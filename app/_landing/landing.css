@@ -1,5 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
 
+html { scroll-behavior: smooth; }
+
 .box-ai-page {
   overflow-x: clip;
   --ink: #1a1a1a;
@@ -534,10 +536,10 @@
 
 /* ---------- Architecture intro ---------- */
 .box-ai-page .arch-intro {
-  margin: 56px 24px 0;
-  padding: 24px 32px 0;
+  margin: 56px 32px 0;
+  padding: 32px 56px 0;
   border-top: 1px solid var(--line);
-  display: grid; grid-template-columns: 1fr 1fr; gap: 48px;
+  max-width: 720px;
 }
 .box-ai-page .arch-intro .label {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
@@ -550,12 +552,9 @@
   font-weight: 600; color: var(--ink);
 }
 .box-ai-page .arch-intro p {
-  font-size: 13.5px; line-height: 1.6;
+  font-size: 14px; line-height: 1.6;
   color: var(--ink-2);
-  margin: 0; max-width: 520px;
-}
-@media (max-width: 800px) {
-  .box-ai-page .arch-intro { grid-template-columns: 1fr; gap: 16px; }
+  margin: 12px 0 0; max-width: 580px;
 }
 
 /* Features section */
@@ -843,6 +842,8 @@
 }
 .box-ai-page .footer ul { list-style: none; padding: 0; margin: 0; line-height: 2; }
 .box-ai-page .footer ul li:hover { color: var(--ink); cursor: pointer; }
+.box-ai-page .footer ul li a { color: inherit; text-decoration: none; }
+.box-ai-page .footer ul li a:hover { color: var(--ink); }
 .box-ai-page .footer .brand-block .mono-big {
   font-size: 20px; color: var(--ink);
   font-weight: 600; letter-spacing: -0.01em;

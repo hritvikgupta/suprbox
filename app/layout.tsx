@@ -3,6 +3,13 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Suprbox — Secure document storage for AI agents',
+  icons: {
+    icon: [
+      { url: '/suprbox-icon-white.png', type: 'image/png' },
+    ],
+    shortcut: '/suprbox-icon-white.png',
+    apple: '/suprbox-icon-white.png',
+  },
 };
 
 export default function RootLayout({
