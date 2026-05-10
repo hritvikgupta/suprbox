@@ -1,0 +1,129 @@
+export type SuprboxClientOptions = {
+  baseUrl: string;
+  apiKey: string;
+  sessionId?: string;
+  fetchImpl?: typeof fetch;
+};
+
+export type PolicyApplied = {
+  capability?: string;
+  appliedRuleIds?: number[];
+  redacted?: string[];
+  watermark?: boolean;
+  noRawBytes?: boolean;
+  noDownload?: boolean;
+};
+
+function policyFromHeaders(response: Response): PolicyApplied {
+  const headers = response.headers;
+  const capability = headers.get('x-policy-capability') || undefined;
+  const appliedRuleIds = headers.get('x-rules-applied')?.split(',').map(Number).filter(Number.isFinite);
+  const redacted = headers.get('x-policy-redacted')?.split(',').filter(Boolean);
+  return {
+    capability,
+    appliedRuleIds,
+    redacted,
+    watermark: headers.get('x-policy-watermark') === 'true',
+    noRawBytes: headers.get('x-policy-no-raw-bytes') === 'true',
+    noDownload: headers.get('x-policy-no-download') === 'true',
+  };
+}
+
+export class SuprboxClient {
+  private baseUrl: string;
+  private apiKey: string;
+  private sessionId?: string;
+  private fetchImpl: typeof fetch;
+
+  constructor(options: SuprboxClientOptions) {
+    this.baseUrl = options.baseUrl.replace(/\/$/, '');
+    this.apiKey = options.apiKey;
+    this.sessionId = options.sessionId;
+    this.fetchImpl = options.fetchImpl ?? fetch;
+  }
+
+  private async request(path: string, init: RequestInit = {}) {
+    const headers = new Headers(init.headers);
+    headers.set('Authorization', `Bearer ${this.apiKey}`);
+    if (this.sessionId) headers.set('X-Session-Id', this.sessionId);
+    return this.fetchImpl(`${this.baseUrl}${path}`, { ...init, headers });
+  }
+
+  async openSession(input: { vaultId?: number; ttlSeconds?: number } = {}) {
+    const response = await this.request('/api/agent/sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+    if (!response.ok) throw new Error(`session_failed: ${response.status}`);
+    const data = (await response.json()) as { sessionId: string; expiresAt: string };
+    this.sessionId = data.sessionId;
+    return data;
+  }
+
+  async listDocuments(vaultId: number) {
+    const response = await this.request(`/api/agent/vaults/${vaultId}/docs`);
+    if (!response.ok) throw new Error(`list_failed: ${response.status}`);
+    return (await response.json()) as { vault: { id: number; name: string }; documents: Array<{ id: number; name: string; tag: string; size: string; modified: string }> };
+  }
+
+  async readMetadata(documentId: number) {
+    const response = await this.request(`/api/agent/docs/${documentId}`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (response.status === 403) throw new Error('denied');
+    if (response.status === 401) throw new Error('lease_expired');
+    if (response.status === 202) return { status: 'pending', body: await response.json(), policy: policyFromHeaders(response) };
+    if (!response.ok) throw new Error(`read_failed: ${response.status}`);
+    const body = await response.json().catch(() => ({}));
+    return { status: 'ok', body, policy: policyFromHeaders(response) };
+  }
+
+  async readContent(documentId: number) {
+    const response = await this.request(`/api/agent/docs/${documentId}`);
+    if (response.status === 403) throw new Error('denied');
+    if (response.status === 401) throw new Error('lease_expired');
+    if (response.status === 202) return { status: 'pending', text: '', policy: policyFromHeaders(response), body: await response.json() };
+    if (!response.ok) throw new Error(`read_failed: ${response.status}`);
+    const text = await response.text();
+    return { status: 'ok', text, policy: policyFromHeaders(response) };
+  }
+
+  async readExcerpt(documentId: number, maxPages = 1) {
+    const response = await this.request(`/api/agent/docs/${documentId}/excerpt?maxPages=${maxPages}`);
+    if (response.status === 403) throw new Error('denied');
+    if (response.status === 401) throw new Error('lease_expired');
+    if (!response.ok) throw new Error(`excerpt_failed: ${response.status}`);
+    return { text: await response.text(), policy: policyFromHeaders(response) };
+  }
+
+  async download(documentId: number) {
+    const response = await this.request(`/api/agent/docs/${documentId}/download`);
+    if (response.status === 403) throw new Error('denied');
+    if (!response.ok) throw new Error(`download_failed: ${response.status}`);
+    const buffer = new Uint8Array(await response.arrayBuffer());
+    return { bytes: buffer, mimeType: response.headers.get('content-type') ?? 'application/octet-stream', policy: policyFromHeaders(response) };
+  }
+
+  async writeDocument(documentId: number, content: string, mimeType = 'text/plain') {
+    const response = await this.request(`/api/agent/docs/${documentId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content, mimeType }),
+    });
+    if (!response.ok) throw new Error(`write_failed: ${response.status}`);
+    return await response.json();
+  }
+
+  async deleteDocument(documentId: number) {
+    const response = await this.request(`/api/agent/docs/${documentId}`, { method: 'DELETE' });
+    if (!response.ok) throw new Error(`delete_failed: ${response.status}`);
+    return await response.json();
+  }
+
+  async checkApproval(approvalId: number) {
+    const response = await this.request(`/api/agent/approvals/${approvalId}`);
+    if (!response.ok) throw new Error(`approval_check_failed: ${response.status}`);
+    return await response.json();
+  }
+}

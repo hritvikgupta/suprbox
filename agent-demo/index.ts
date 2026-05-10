@@ -1,0 +1,119 @@
+import { SuprboxClient } from 'suprbox-sdk';
+
+const baseUrl = process.env.SUPRBOX_URL || 'http://localhost:3000';
+const apiKey = process.env.SUPRBOX_KEY;
+
+if (!apiKey) {
+  console.error('Set SUPRBOX_KEY to your sb_live_... key.');
+  process.exit(1);
+}
+
+const client = new SuprboxClient({ baseUrl, apiKey });
+
+function header(label: string) {
+  console.log('\n' + '─'.repeat(60));
+  console.log(label);
+  console.log('─'.repeat(60));
+}
+
+async function safe<T>(label: string, fn: () => Promise<T>): Promise<T | null> {
+  console.log(`\n→ ${label}`);
+  try {
+    const result = await fn();
+    return result;
+  } catch (err) {
+    console.log(`  error: ${err instanceof Error ? err.message : String(err)}`);
+    return null;
+  }
+}
+
+async function main() {
+  header(`Suprbox demo · ${baseUrl} · key ${apiKey!.slice(0, 16)}…`);
+
+  // Step 1 — list vaults this key can reach
+  const vaultsResp = await safe('list_vaults', () => client.listVaults());
+  if (!vaultsResp || vaultsResp.vaults.length === 0) {
+    console.log('\nNo vaults reachable. Make sure your key has at least one vault bound.');
+    return;
+  }
+  console.log('  reachable vaults:');
+  for (const v of vaultsResp.vaults) console.log(`    [${v.id}] ${v.name} — ${v.description}`);
+  const vaultId = vaultsResp.vaults[0].id;
+  console.log(`  using vault: ${vaultId}`);
+
+  // Step 2 — open a session (no-op if no Session TTL rule, but harmless)
+  const session = await safe('open_session', () => client.openSession({ vaultId, ttlSeconds: 900 }));
+  if (session) console.log(`  session: ${session.sessionId} expires ${session.expiresAt}`);
+
+  // Step 3 — list documents in this vault
+  const docsResp = await safe('list_documents', () => client.listDocuments(vaultId));
+  if (!docsResp || docsResp.documents.length === 0) {
+    console.log('\nNo documents in this vault. Add one via /documents → Add to vault, then re-run.');
+    return;
+  }
+  console.log('  documents:');
+  for (const d of docsResp.documents) {
+    const sens = d.sensitivity ?? d.tag;
+    const tagsPart = d.tags && d.tags.length ? ` [${d.tags.join(', ')}]` : '';
+    console.log(`    [${d.id}] ${d.name} — ${sens}${tagsPart} (${d.size}, ${d.modified})`);
+  }
+
+  // Step 4 — exercise the policy gate against EVERY document so each goes through rule eval
+  for (const doc of docsResp.documents) {
+    const sens = doc.sensitivity ?? doc.tag;
+    header(`policy gate · [${doc.id}] ${doc.name} (${sens})`);
+
+    const meta = await safe('read_metadata', () => client.readMetadata(vaultId, doc.id));
+    if (meta?.status === 'ok') {
+      console.log(`  ok | policy: ${JSON.stringify(meta.policy)}`);
+    } else if (meta?.status === 'pending') {
+      console.log(`  pending | approvalId=${(meta.body as { approvalId?: number }).approvalId} | policy: ${JSON.stringify(meta.policy)}`);
+    }
+
+    const content = await safe('read_content', () => client.readContent(vaultId, doc.id));
+    if (content?.status === 'ok') {
+      console.log(`  ok | policy: ${JSON.stringify(content.policy)}`);
+      console.log(`  body[..200]: ${content.text.slice(0, 200).replace(/\n/g, ' ')}`);
+    } else if (content?.status === 'pending') {
+      const id = (content.body as { approvalId?: number }).approvalId;
+      console.log(`  pending | approvalId=${id} | policy: ${JSON.stringify(content.policy)}`);
+    }
+
+    const excerpt = await safe('read_excerpt(maxPages=2)', () => client.readExcerpt(vaultId, doc.id, 2));
+    if (excerpt?.status === 'ok') {
+      console.log(`  ok | policy: ${JSON.stringify(excerpt.policy)}`);
+      console.log(`  body[..200]: ${excerpt.text.slice(0, 200).replace(/\n/g, ' ')}`);
+    } else if (excerpt?.status === 'pending') {
+      console.log(`  pending | policy: ${JSON.stringify(excerpt.policy)}`);
+    }
+
+    const dl = await safe('download_document', () => client.download(vaultId, doc.id));
+    if (dl?.status === 'ok') {
+      console.log(`  ok | mime: ${dl.mimeType} | bytes: ${dl.bytes.length} | policy: ${JSON.stringify(dl.policy)}`);
+    } else if (dl?.status === 'pending') {
+      console.log(`  pending | policy: ${JSON.stringify(dl.policy)}`);
+    }
+  }
+
+  // Step 5 — optional lease-expiry test
+  // Set DEMO_WAIT_SECONDS to a value greater than your Session-TTL rule's ttl
+  // (e.g., DEMO_WAIT_SECONDS=12 with a 10s rule). After the wait, re-read the
+  // first doc using the now-expired session — expect lease_expired.
+  const waitSeconds = Number(process.env.DEMO_WAIT_SECONDS || '0');
+  if (waitSeconds > 0) {
+    header(`lease expiry test — waiting ${waitSeconds}s to let the session lease expire`);
+    await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000));
+    const firstDoc = docsResp.documents[0];
+    const after = await safe('read_metadata (after expiry)', () => client.readMetadata(vaultId, firstDoc.id));
+    if (after?.status === 'ok') {
+      console.log('  lease did NOT expire — your Session-TTL rule may not be capping this session.');
+    }
+  }
+
+  header('done — every X-Policy-* header above shows what the rules did to that response');
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

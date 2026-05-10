@@ -1,0 +1,82 @@
+import { and, eq } from 'drizzle-orm';
+import { getDb } from '@/lib/db';
+import { documents, userSettings } from '@/lib/db/schema';
+
+const SENSITIVITY_KEY = 'sensitivity_levels';
+export const DEFAULT_SENSITIVITY_LEVELS = ['Internal', 'Confidential', 'Restricted'];
+
+export function parseTags(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((v) => String(v).trim()).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+export async function getSensitivityLevels(userId: number): Promise<string[]> {
+  const row = await getDb()
+    .select()
+    .from(userSettings)
+    .where(and(eq(userSettings.userId, userId), eq(userSettings.key, SENSITIVITY_KEY)))
+    .get();
+  if (!row) return [...DEFAULT_SENSITIVITY_LEVELS];
+  try {
+    const parsed = JSON.parse(row.value);
+    if (!Array.isArray(parsed) || parsed.length === 0) return [...DEFAULT_SENSITIVITY_LEVELS];
+    return parsed.map((v) => String(v));
+  } catch {
+    return [...DEFAULT_SENSITIVITY_LEVELS];
+  }
+}
+
+export async function setSensitivityLevels(userId: number, levels: string[]): Promise<void> {
+  const cleaned = Array.from(new Set(levels.map((v) => v.trim()).filter(Boolean)));
+  const value = JSON.stringify(cleaned);
+  const db = getDb();
+  const existing = await db
+    .select()
+    .from(userSettings)
+    .where(and(eq(userSettings.userId, userId), eq(userSettings.key, SENSITIVITY_KEY)))
+    .get();
+  if (existing) {
+    await db.update(userSettings).set({ value, updatedAt: new Date() }).where(eq(userSettings.id, existing.id));
+  } else {
+    await db.insert(userSettings).values({ userId, key: SENSITIVITY_KEY, value });
+  }
+}
+
+export async function addSensitivityLevel(userId: number, level: string): Promise<string[]> {
+  const current = await getSensitivityLevels(userId);
+  if (!current.includes(level)) {
+    const next = [...current, level];
+    await setSensitivityLevels(userId, next);
+    return next;
+  }
+  return current;
+}
+
+export async function getDistinctTags(userId: number): Promise<string[]> {
+  const rows = await getDb().select({ tags: documents.tags }).from(documents).where(eq(documents.userId, userId)).all();
+  const set = new Set<string>();
+  for (const row of rows) {
+    for (const tag of parseTags(row.tags)) set.add(tag);
+  }
+  return Array.from(set).sort();
+}
+
+export async function getDistinctSensitivities(userId: number): Promise<string[]> {
+  const rows = await getDb()
+    .select({ sensitivity: documents.sensitivity, tag: documents.tag })
+    .from(documents)
+    .where(eq(documents.userId, userId))
+    .all();
+  const set = new Set<string>();
+  for (const row of rows) {
+    if (row.sensitivity) set.add(row.sensitivity);
+    else if (row.tag) set.add(row.tag);
+  }
+  return Array.from(set).sort();
+}
