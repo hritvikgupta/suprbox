@@ -211,14 +211,6 @@ export default function AppLayout({
                       }}
                     />
                     <span className="flex-1">{item.label}</span>
-                    {item.badge && (
-                      <span
-                        className="text-[10.5px] font-mono"
-                        style={{ color: active ? 'var(--accent)' : 'var(--muted-2)' }}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
                   </Link>
                 );
               })}
