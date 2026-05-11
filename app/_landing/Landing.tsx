@@ -7,6 +7,7 @@ import ScrollStage from './ScrollStage';
 import BoxScene from './BoxScene';
 import FeaturesSection from './Features';
 import SuperboxPipeline from './SuperboxPipeline';
+import OurApproach from './OurApproach';
 
 function TopNav() {
   return (
@@ -477,6 +478,7 @@ export default function Landing() {
             <BoxScene />
           </ScrollStage>
           <FeaturesSection />
+          <OurApproach />
           <UseCases />
           <Trust />
           <Pricing />
