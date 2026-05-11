@@ -466,6 +466,7 @@ export default function Landing() {
       <div className="shell">
         <main className="main">
           <Hero />
+          <OurApproach />
           <RequestFlow />
           <ArchIntro />
           <ScrollStage
@@ -478,7 +479,6 @@ export default function Landing() {
             <BoxScene />
           </ScrollStage>
           <FeaturesSection />
-          <OurApproach />
           <UseCases />
           <Trust />
           <Pricing />

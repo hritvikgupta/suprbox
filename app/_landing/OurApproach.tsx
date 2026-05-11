@@ -56,8 +56,8 @@ export default function OurApproach() {
       <div
         style={{
           position: 'sticky',
-          top: 0,
-          height: '100vh',
+          top: 64,
+          height: 'calc(100vh - 64px)',
           display: 'grid',
           gridTemplateColumns: '320px 1fr',
           gap: 48,
