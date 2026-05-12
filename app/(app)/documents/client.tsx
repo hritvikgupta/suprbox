@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { File as FileIcon, FileSpreadsheet, FileText, Folder, FolderPlus, Upload, X, Plus } from 'lucide-react';
+import { File as FileIcon, FileSpreadsheet, FileText, Folder, FolderPlus, Upload, X, Plus, FilePlus, Table } from 'lucide-react';
+import Link from 'next/link';
 import type { documents as documentsSchema, vaults as vaultsSchema } from '@/lib/db/schema';
 
 type Doc = typeof documentsSchema.$inferSelect & { vaultIds: number[]; vaultNames: string[] };
@@ -52,6 +53,7 @@ export default function DocumentsClient({
   const [uploadResult, setUploadResult] = useState<{ name: string; detected: string[]; sensitivity: string | null } | null>(null);
   const [uploadError, setUploadError] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
 
   async function submitUpload(file: File, sensitivity: string, tags: string[]) {
     setUploading(true);
@@ -83,14 +85,24 @@ export default function DocumentsClient({
             All documents you have uploaded. Add them to vaults to make them accessible to agents under that vault&apos;s policy.
           </div>
         </div>
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => setModalOpen(true)}
-          disabled={uploading}
-        >
-          <Upload size={13} /> {uploading ? 'Uploading...' : 'Upload'}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setCreateOpen(true)}
+          >
+            <FilePlus size={13} /> Create
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setModalOpen(true)}
+            disabled={uploading}
+          >
+            <Upload size={13} /> {uploading ? 'Uploading...' : 'Upload'}
+          </button>
+        </div>
+        {createOpen && <CreateModal onClose={() => setCreateOpen(false)} />}
         {modalOpen && (
           <UploadModal
             onClose={() => setModalOpen(false)}
@@ -151,7 +163,15 @@ export default function DocumentsClient({
               style={{ borderTop: '0.5px solid var(--line)', gridTemplateColumns: '28px 2fr 2fr 1fr 1fr 100px 110px' }}
             >
               {fileIconMap[d.icon] || <FileText size={14} />}
-              <div className="font-medium tracking-tight">{d.name}</div>
+              <Link
+                href={`/documents/${d.id}`}
+                className="font-medium tracking-tight"
+                style={{ color: 'var(--ink)', textDecoration: 'none' }}
+                onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--accent)'; }}
+                onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--ink)'; }}
+              >
+                {d.name}
+              </Link>
               <div className="flex flex-wrap gap-1">
                 {d.vaultNames.length === 0 ? (
                   <span className="text-[11px]" style={{ color: 'var(--muted)' }}>
@@ -569,6 +589,87 @@ function UploadModal({
               {uploading ? 'Uploading...' : 'Upload'}
             </button>
           </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CreateModal({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, [onClose]);
+
+  const tile: React.CSSProperties = {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: 6,
+    padding: 14,
+    background: 'var(--surface-sunk)',
+    border: '0.5px solid var(--line)',
+    borderRadius: 'var(--radius)',
+    cursor: 'pointer',
+    textAlign: 'left',
+    color: 'var(--ink)',
+    textDecoration: 'none',
+  };
+
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        background: 'rgba(0,0,0,0.4)',
+        zIndex: 60,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 16,
+      }}
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          width: 'min(520px, 100%)',
+          background: 'var(--surface)',
+          border: '0.5px solid var(--line)',
+          borderRadius: 'var(--radius)',
+          boxShadow: '0 20px 60px rgba(0,0,0,0.25)',
+          padding: 16,
+        }}
+      >
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <div className="text-[14px] font-semibold tracking-tight">Create document</div>
+            <div className="text-[11.5px]" style={{ color: 'var(--muted)' }}>
+              Choose a format. We&apos;ll save the result like any other document.
+            </div>
+          </div>
+          <button type="button" onClick={onClose} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}>
+            <X size={16} />
+          </button>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <Link href="/documents/new/md" style={tile}>
+            <FileText size={18} style={{ color: 'var(--info)' }} />
+            <div className="text-[13px] font-semibold tracking-tight">Markdown</div>
+            <div className="text-[11.5px]" style={{ color: 'var(--muted)' }}>
+              Long-form notes, docs, runbooks with live preview.
+            </div>
+          </Link>
+          <Link href="/documents/new/table" style={tile}>
+            <Table size={18} style={{ color: 'var(--ok)' }} />
+            <div className="text-[13px] font-semibold tracking-tight">Table</div>
+            <div className="text-[11.5px]" style={{ color: 'var(--muted)' }}>
+              Airtable-style grid. Saved as CSV.
+            </div>
+          </Link>
         </div>
       </div>
     </div>
