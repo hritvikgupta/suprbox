@@ -173,6 +173,23 @@ export const monitorEvents = pgTable('monitor_events', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
 });
 
+export const chatSessions = pgTable('chat_sessions', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull(),
+  vaultId: integer('vault_id').notNull(),
+  title: text('title').notNull().default('New chat'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
+});
+
+export const chatMessages = pgTable('chat_messages', {
+  id: serial('id').primaryKey(),
+  sessionId: integer('session_id').notNull(),
+  role: text('role').notNull(), // 'user' | 'assistant' | 'system' | 'tool'
+  parts: text('parts').notNull().default('[]'), // JSON-encoded UIMessage parts
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+});
+
 export const userSettings = pgTable(
   'user_settings',
   {

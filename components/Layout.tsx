@@ -327,7 +327,7 @@ function AppLayoutInner({
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
-              background: 'var(--bg)',
+              background: 'var(--surface)',
             }}
           >
             <VaultChatPanel
