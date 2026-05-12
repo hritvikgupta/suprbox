@@ -9,6 +9,8 @@ import {
   ListFilter, EyeOff, Shield, Clock, AlertTriangle, Eye, Ban, Pencil,
   Trash, Check, FileX, X,
 } from 'lucide-react';
+import { ChatToggleButton } from '@/components/VaultChatPanel';
+import { useVaultChat } from '@/components/VaultChatContext';
 
 const tabs = [
   { id: 'docs', label: 'Documents', icon: Files },
@@ -48,6 +50,9 @@ export default function VaultDetailClient({
   const [importError, setImportError] = useState('');
   const [uploading, setUploading] = useState(false);
   const [uploadResult, setUploadResult] = useState<{ name: string; detected: string[]; sensitivity: string | null } | null>(null);
+  const vaultChat = useVaultChat();
+  const chatIsOpenHere =
+    vaultChat.isOpen && vaultChat.target?.vaultId === vault.id;
   const [uploadError, setUploadError] = useState('');
   const uploadInputRef = useRef<HTMLInputElement>(null);
   const [addOpen, setAddOpen] = useState(false);
@@ -170,15 +175,10 @@ export default function VaultDetailClient({
           <div className="text-[11px]" style={{ color: 'var(--muted)' }}>{vault.description} · {docs.length} documents · {vaultRules.length} active rules</div>
         </div>
         <div className="flex gap-2">
-          <button className="btn"><Settings size={13} /> Vault settings</button>
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={uploading}
-            onClick={() => uploadInputRef.current?.click()}
-          >
-            <Upload size={13} /> {uploading ? 'Uploading...' : 'Upload'}
-          </button>
+          <ChatToggleButton
+            open={chatIsOpenHere}
+            onToggle={() => vaultChat.toggle({ vaultId: vault.id, vaultName: vault.name })}
+          />
           <input
             ref={uploadInputRef}
             type="file"

@@ -95,6 +95,34 @@ async function main() {
     }
   }
 
+  // Step 4.5 — vault-wide AI query (the new query_vault tool)
+  header('vault-wide AI query · query_vault');
+  const questions = [
+    'where are the investor details?',
+    'who is the lead investor and how much did they put in?',
+    'list every investor across all rounds with their amounts and equity percentages',
+  ];
+  for (const q of questions) {
+    console.log(`\n? ${q}`);
+    const result = await safe('query_vault', () => client.queryVault(vaultId, q));
+    if (!result) continue;
+    if (result.status === 'pending') {
+      console.log(`  pending | policy: ${JSON.stringify(result.policy)}`);
+      continue;
+    }
+    console.log(`  policy: ${JSON.stringify(result.policy)}`);
+    console.log(`  answer: ${result.answer}`);
+    if (result.citations.length) {
+      console.log(`  citations (${result.citations.length}):`);
+      for (const c of result.citations) {
+        const loc = c.page ? ` p.${c.page}` : '';
+        console.log(`    [doc=${c.documentId}${loc} score=${c.score.toFixed(2)}]  ${c.snippet.slice(0, 100).replace(/\n/g, ' ')}…`);
+      }
+    } else {
+      console.log('  (no citations returned)');
+    }
+  }
+
   // Step 5 — optional lease-expiry test
   // Set DEMO_WAIT_SECONDS to a value greater than your Session-TTL rule's ttl
   // (e.g., DEMO_WAIT_SECONDS=12 with a 10s rule). After the wait, re-read the

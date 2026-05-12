@@ -106,6 +106,29 @@ export class SuprboxClient {
     return { status: 'ok' as const, text: await response.text(), policy: policyFromHeaders(response) };
   }
 
+  async queryVault(vaultId: number, question: string, topK = 8) {
+    const params = new URLSearchParams({ q: question, top_k: String(topK) });
+    const response = await this.request(`/api/agent/vaults/${vaultId}/query?${params.toString()}`);
+    if (response.status === 403) throw new Error('denied');
+    if (response.status === 401) throw new Error('lease_expired');
+    if (response.status === 202) {
+      return { status: 'pending' as const, body: await response.json(), policy: policyFromHeaders(response) };
+    }
+    if (!response.ok) throw new Error(`query_vault_failed: ${response.status}`);
+    const body = (await response.json()) as {
+      answer: string;
+      citations: Array<{
+        memoryId: number;
+        documentId: number;
+        page: number | null;
+        snippet: string;
+        score: number;
+      }>;
+      trace?: Record<string, unknown>;
+    };
+    return { status: 'ok' as const, ...body, policy: policyFromHeaders(response) };
+  }
+
   async readExcerpt(vaultId: number, documentId: number, maxPages = 1) {
     const response = await this.request(`/api/agent/vaults/${vaultId}/docs/${documentId}/excerpt?maxPages=${maxPages}`);
     if (response.status === 403) throw new Error('denied');

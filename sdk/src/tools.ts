@@ -102,6 +102,20 @@ export const agentVaultTools = [
       required: ['vault_id', 'document_id'],
     },
   },
+  {
+    name: 'query_vault',
+    description:
+      'Ask a natural-language question and get a synthesized answer drawn from every document in the named vault. Use this when you do not know which document holds the answer, or when the answer spans multiple docs (e.g. "where are the investor details?", "what is the total ARR across these contracts?"). The response includes citations — call read_content or read_excerpt on those document_ids to drill in.',
+    parameters: {
+      type: 'object',
+      properties: {
+        vault_id: { type: 'integer' },
+        question: { type: 'string' },
+        top_k: { type: 'integer', minimum: 1, maximum: 20 },
+      },
+      required: ['vault_id', 'question'],
+    },
+  },
 ] as const;
 
 export type SuprboxToolName = (typeof agentVaultTools)[number]['name'];

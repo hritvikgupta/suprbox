@@ -5,6 +5,7 @@ import { documents, vaults } from '@/lib/db/schema';
 import { getCurrentUser } from '@/lib/auth/session';
 import { storeBlob } from '@/lib/documents/storage';
 import { indexDocument } from '@/lib/documents/index-doc';
+import { ingestIntoMemories } from '@/lib/documents/memories';
 import { addDocumentToVault } from '@/lib/documents/membership';
 import { humanFileSize, relativeTime } from '@/lib/utils/format';
 
@@ -94,6 +95,7 @@ export async function POST(request: Request) {
 
   await storeBlob({ documentId: created.id, userId: user.id, mimeType, buffer });
   const indexed = await indexDocument({ documentId: created.id, buffer, mimeType, filename: file.name });
+  await ingestIntoMemories({ documentId: created.id, userId: user.id });
 
   if (!sensitivity && indexed.inferredSensitivity && indexed.inferredSensitivity !== created.tag) {
     await db

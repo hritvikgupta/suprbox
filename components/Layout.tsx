@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { usePathname } from 'next/navigation';
+import { useState, useEffect, useTransition } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { signOut } from 'next-auth/react';
 import {
@@ -50,6 +50,9 @@ const sections = [
   },
 ];
 
+import { VaultChatProvider, useVaultChat } from './VaultChatContext';
+import VaultChatPanel, { VaultChatHeader } from './VaultChatPanel';
+
 export default function AppLayout({
   children,
   user,
@@ -57,8 +60,33 @@ export default function AppLayout({
   children: React.ReactNode;
   user: { name?: string | null; email?: string | null };
 }) {
+  return (
+    <VaultChatProvider>
+      <AppLayoutInner user={user}>{children}</AppLayoutInner>
+    </VaultChatProvider>
+  );
+}
+
+function AppLayoutInner({
+  children,
+  user,
+}: {
+  children: React.ReactNode;
+  user: { name?: string | null; email?: string | null };
+}) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [isNavPending, startNavTransition] = useTransition();
+  const [navTarget, setNavTarget] = useState<string | null>(null);
+  const chat = useVaultChat();
   const [dark, setDark] = useState(false);
+
+  // Clear pending state once the URL actually changes
+  useEffect(() => {
+    if (navTarget && (pathname === navTarget || pathname.startsWith(navTarget + '/'))) {
+      setNavTarget(null);
+    }
+  }, [pathname, navTarget]);
 
   useEffect(() => {
     const saved = localStorage.getItem('theme');
@@ -91,7 +119,7 @@ export default function AppLayout({
     <div
       className="grid min-h-0"
       style={{
-        gridTemplateColumns: '216px 1fr',
+        gridTemplateColumns: chat.isOpen ? '216px 1fr min(460px, 38vw)' : '216px 1fr',
         gridTemplateRows: '46px 1fr',
         height: '100vh',
         background: 'var(--bg)',
@@ -102,7 +130,8 @@ export default function AppLayout({
       <header
         className="flex items-center px-3.5 min-w-0"
         style={{
-          gridColumn: '1 / -1',
+          gridColumn: '1 / 3',
+          gridRow: 1,
           borderBottom: '0.5px solid var(--line)',
           background: 'var(--surface)',
         }}
@@ -128,7 +157,13 @@ export default function AppLayout({
               lineHeight: 1,
             }}
           >
-            <img src="/suprbox-icon-black.png" alt="" width={18} height={18} style={{ display: 'block' }} />
+            <img
+              src={dark ? '/suprbox-icon-white.png' : '/suprbox-icon-black.png'}
+              alt=""
+              width={18}
+              height={18}
+              style={{ display: 'block' }}
+            />
             <span>suprbox</span>
           </div>
         </div>
@@ -171,43 +206,56 @@ export default function AppLayout({
               {section.items.map((item) => {
                 const active =
                   pathname === item.to || pathname.startsWith(item.to + '/');
+                const pending = navTarget === item.to && !active;
+                const showActive = active || pending;
                 return (
                   <Link
                     key={item.to}
                     href={item.to}
+                    prefetch
+                    onClick={(e) => {
+                      // Instant visual feedback: optimistically mark this item
+                      // as the navigation target, then let React's transition
+                      // run the server-rendered route change.
+                      if (active) return;
+                      e.preventDefault();
+                      setNavTarget(item.to);
+                      startNavTransition(() => {
+                        router.push(item.to);
+                      });
+                    }}
                     className="flex items-center gap-2 cursor-default"
                     style={{
-                      padding: '5px 12px',
+                      margin: '1px 8px',
+                      padding: '5px 10px',
+                      borderRadius: 6,
                       fontSize: '12.5px',
-                      color: active ? 'var(--ink)' : 'var(--ink-2)',
-                      fontWeight: active ? '500' : '400',
-                      background: active ? 'var(--accent-2)' : 'transparent',
-                      borderLeft: active
-                        ? '2px solid var(--accent)'
-                        : '2px solid transparent',
+                      color: showActive ? 'var(--ink)' : 'var(--ink-2)',
+                      fontWeight: showActive ? '500' : '400',
+                      background: showActive ? 'var(--accent-2)' : 'transparent',
+                      transition: 'background .12s ease, color .12s ease',
+                      opacity: pending && isNavPending ? 0.85 : 1,
                     }}
                     onMouseEnter={(e) => {
-                      if (!active) {
+                      if (!showActive) {
                         (e.currentTarget as HTMLElement).style.background =
                           'var(--surface-sunk)';
-                        (e.currentTarget as HTMLElement).style.color =
-                          'var(--ink)';
+                        (e.currentTarget as HTMLElement).style.color = 'var(--ink)';
                       }
                     }}
                     onMouseLeave={(e) => {
-                      if (!active) {
-                        (e.currentTarget as HTMLElement).style.background =
-                          'transparent';
-                        (e.currentTarget as HTMLElement).style.color =
-                          'var(--ink-2)';
+                      if (!showActive) {
+                        (e.currentTarget as HTMLElement).style.background = 'transparent';
+                        (e.currentTarget as HTMLElement).style.color = 'var(--ink-2)';
                       }
                     }}
                   >
                     <item.icon
                       size={14}
                       style={{
-                        color: active ? 'var(--accent)' : 'var(--muted)',
+                        color: showActive ? 'var(--accent)' : 'var(--muted)',
                         flexShrink: 0,
+                        transition: 'color .12s ease',
                       }}
                     />
                     <span className="flex-1">{item.label}</span>
@@ -264,6 +312,32 @@ export default function AppLayout({
         <div className="flex-1 overflow-auto">{children}</div>
       </main>
 
+      {/* Vault chat — header aligned with the topbar, body aligned with main */}
+      {chat.isOpen && chat.target && (
+        <>
+          <div style={{ gridColumn: 3, gridRow: 1, minWidth: 0, overflow: 'hidden' }}>
+            <VaultChatHeader vaultName={chat.target.vaultName} onClose={chat.close} />
+          </div>
+          <div
+            style={{
+              gridColumn: 3,
+              gridRow: 2,
+              minWidth: 0,
+              minHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+              background: 'var(--bg)',
+            }}
+          >
+            <VaultChatPanel
+              vaultId={chat.target.vaultId}
+              vaultName={chat.target.vaultName}
+              onClose={chat.close}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }

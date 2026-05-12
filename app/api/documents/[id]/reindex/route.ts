@@ -5,6 +5,7 @@ import { documents } from '@/lib/db/schema';
 import { getCurrentUser } from '@/lib/auth/session';
 import { readBlob } from '@/lib/documents/storage';
 import { indexDocument } from '@/lib/documents/index-doc';
+import { ingestIntoMemories } from '@/lib/documents/memories';
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -39,6 +40,7 @@ export async function POST(_req: Request, ctx: RouteContext) {
     mimeType: blob.mimeType,
     filename: document.name,
   });
+  await ingestIntoMemories({ documentId, userId: user.id });
 
   if (result.inferredSensitivity && result.inferredSensitivity !== document.tag) {
     await db

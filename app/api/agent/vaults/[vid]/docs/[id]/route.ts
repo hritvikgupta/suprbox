@@ -10,6 +10,7 @@ import { writeAuditAndMonitor, countRecentVaultReads } from '@/lib/middleware/wi
 import { denied, leaseExpired, ok, okText, pending, throttled } from '@/lib/api/responses';
 import { storeBlob } from '@/lib/documents/storage';
 import { indexDocument } from '@/lib/documents/index-doc';
+import { ingestIntoMemories } from '@/lib/documents/memories';
 import { humanFileSize, relativeTime } from '@/lib/utils/format';
 import { parseTags } from '@/lib/documents/metadata';
 
@@ -238,6 +239,7 @@ export async function POST(request: Request, ctx: RouteContext) {
   const mimeType = typeof body.mimeType === 'string' ? body.mimeType : 'text/plain';
   await storeBlob({ documentId: document.id, userId: auth.key.userId, mimeType, buffer });
   await indexDocument({ documentId: document.id, buffer, mimeType, filename: document.name });
+  await ingestIntoMemories({ documentId: document.id, userId: auth.key.userId });
 
   const db = getDb();
   await db

@@ -1,13 +1,61 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { X } from 'lucide-react';
 import './landing.css';
 import ScrollStage from './ScrollStage';
 import BoxScene from './BoxScene';
 import FeaturesSection from './Features';
 import SuperboxPipeline from './SuperboxPipeline';
 import OurApproach from './OurApproach';
+
+const LAUNCH_BANNER_KEY = 'launch-banner:query-vault-2026-05-11';
+
+function LaunchBanner() {
+  const [dismissed, setDismissed] = useState(true); // start hidden to avoid flash
+
+  useEffect(() => {
+    try {
+      setDismissed(localStorage.getItem(LAUNCH_BANNER_KEY) === '1');
+    } catch {
+      setDismissed(false);
+    }
+  }, []);
+
+  if (dismissed) return null;
+
+  function close(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      localStorage.setItem(LAUNCH_BANNER_KEY, '1');
+    } catch {
+      /* noop */
+    }
+    setDismissed(true);
+  }
+
+  return (
+    <div className="launch-strip-wrap">
+      <Link href="/blogs/2026-05-11-query-vault" className="launch-strip">
+        <span className="launch-strip-tag">NEW</span>
+        <span className="launch-strip-text">
+          Suprbox Vault is live. Ask anything across every document in a vault.
+        </span>
+        <span className="launch-strip-cta">Read more →</span>
+      </Link>
+      <button
+        type="button"
+        onClick={close}
+        className="launch-strip-close"
+        aria-label="Dismiss announcement"
+      >
+        <X size={14} />
+      </button>
+    </div>
+  );
+}
 
 function TopNav() {
   return (
@@ -29,6 +77,7 @@ function TopNav() {
       </div>
       <ul className="links">
         <li><Link href="/docs">Docs</Link></li>
+        <li><Link href="/blogs">Blog</Link></li>
         <li><a href="#features">Features</a></li>
         <li><a href="#pricing">Pricing</a></li>
       </ul>
@@ -461,6 +510,7 @@ function FloatingChrome() {
 export default function Landing() {
   return (
     <div className="box-ai-page">
+      <LaunchBanner />
       <div className="bg-hex"></div>
       <TopNav />
       <div className="shell">
