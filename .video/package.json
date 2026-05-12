@@ -1,0 +1,23 @@
+{
+  "name": "suprbox-ad",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "studio": "remotion studio remotion/index.ts",
+    "render": "remotion render remotion/index.ts SuprboxAd out/suprbox-ad.mp4",
+    "render:still": "remotion still remotion/index.ts SuprboxAd out/still.jpg --frame=0"
+  },
+  "dependencies": {
+    "@remotion/bundler": "^4.0.454",
+    "@remotion/cli": "^4.0.454",
+    "@remotion/renderer": "^4.0.454",
+    "lucide-react": "^1.14.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.454"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.6.0"
+  }
+}

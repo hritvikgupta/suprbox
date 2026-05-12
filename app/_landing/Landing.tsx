@@ -116,6 +116,27 @@ function RightSidebar() {
 function Hero() {
   return (
     <section className="hero-card" data-screen-label="Hero">
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          marginBottom: 20,
+        }}
+      >
+        <a
+          href="https://www.producthunt.com/products/suprbox?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-suprbox"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            alt="Suprbox - Box for AI agents to secure enterprise data storage | Product Hunt"
+            width={250}
+            height={54}
+            src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1143852&theme=dark&t=1778606479575"
+          />
+        </a>
+      </div>
       <h1>
         <span className="hl">Secure your data</span> from{' '}
         <span className="hl">autonomous AI agents</span>.
