@@ -9,6 +9,7 @@ import BoxScene from './BoxScene';
 import FeaturesSection from './Features';
 import SuperboxPipeline from './SuperboxPipeline';
 import OurApproach from './OurApproach';
+import AgentTools from './AgentTools';
 
 const LAUNCH_BANNER_KEY = 'launch-banner:query-vault-2026-05-11';
 
@@ -549,6 +550,7 @@ export default function Landing() {
           >
             <BoxScene />
           </ScrollStage>
+          <AgentTools />
           <FeaturesSection />
           <UseCases />
           <Trust />
