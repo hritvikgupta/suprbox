@@ -60,6 +60,7 @@ export default function VaultDetailClient({
   const [addBusy, setAddBusy] = useState(false);
   const [addError, setAddError] = useState('');
 
+
   async function addDocsToVault() {
     if (pickedDocIds.size === 0) return;
     setAddBusy(true);

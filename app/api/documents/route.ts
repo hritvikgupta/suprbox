@@ -8,20 +8,7 @@ import { indexDocument } from '@/lib/documents/index-doc';
 import { ingestIntoMemories } from '@/lib/documents/memories';
 import { addDocumentToVault } from '@/lib/documents/membership';
 import { humanFileSize, relativeTime } from '@/lib/utils/format';
-
-const TAG_TO_CLASS: Record<string, string> = {
-  Internal: 'tag-internal',
-  Confidential: 'tag-confidential',
-  Restricted: 'tag-restricted',
-};
-
-function iconFor(mimeType: string): string {
-  if (mimeType.startsWith('image/')) return 'Image';
-  if (mimeType.includes('spreadsheet') || mimeType === 'text/csv') return 'FileSpreadsheet';
-  if (mimeType === 'application/pdf') return 'FileText';
-  if (mimeType.startsWith('text/')) return 'FileText';
-  return 'File';
-}
+import { TAG_TO_CLASS, iconForMime as iconFor } from '@/lib/documents/metadata';
 
 export async function GET() {
   const user = await getCurrentUser();

@@ -48,6 +48,24 @@ export const agentVaultTools = [
     },
   },
   {
+    name: 'create_document',
+    description:
+      'Create a brand-new document inside a vault. Use this to save the agent\'s own output (a report, a transcript, a generated file) into the drive. ' +
+      'Requires write scope. Body must be base64-encoded; the server extracts text, detects PII, and auto-classifies sensitivity if not provided.',
+    parameters: {
+      type: 'object',
+      properties: {
+        vault_id: { type: 'integer' },
+        name: { type: 'string' },
+        mime_type: { type: 'string' },
+        content_base64: { type: 'string' },
+        sensitivity: { type: 'string' },
+        tags: { type: 'array', items: { type: 'string' } },
+      },
+      required: ['vault_id', 'name', 'content_base64'],
+    },
+  },
+  {
     name: 'write_document',
     description: 'Write or replace a document body. Requires write scope and is gated by Edit & delete rules.',
     parameters: {

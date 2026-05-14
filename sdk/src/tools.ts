@@ -76,6 +76,35 @@ export const agentVaultTools = [
     },
   },
   {
+    name: 'create_document',
+    description:
+      'Create a NEW document inside a vault. Requires write scope on the key. ' +
+      'Use this when the agent needs to save its own output (a report, a transcript, a screenshot, etc.) into the drive. ' +
+      'Pass the body as base64. The server will extract text, detect PII, and auto-classify sensitivity unless you pin it via the sensitivity argument.',
+    parameters: {
+      type: 'object',
+      properties: {
+        vault_id: { type: 'integer' },
+        name: { type: 'string', description: 'Filename including extension, e.g. "q3-summary.md".' },
+        mime_type: { type: 'string', description: 'MIME type. Defaults to application/octet-stream.' },
+        content_base64: {
+          type: 'string',
+          description: 'Document body encoded as base64. Hard cap of 25 MB after decoding.',
+        },
+        sensitivity: {
+          type: 'string',
+          description: 'Optional sensitivity (Internal / Confidential / Restricted). If omitted the server infers it.',
+        },
+        tags: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Optional free-form tags.',
+        },
+      },
+      required: ['vault_id', 'name', 'content_base64'],
+    },
+  },
+  {
     name: 'write_document',
     description: 'Replace a document body. Requires write scope on the key and is gated by Edit & delete rules.',
     parameters: {

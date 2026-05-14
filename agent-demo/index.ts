@@ -46,16 +46,70 @@ async function main() {
   if (session) console.log(`  session: ${session.sessionId} expires ${session.expiresAt}`);
 
   // Step 3 — list documents in this vault
-  const docsResp = await safe('list_documents', () => client.listDocuments(vaultId));
-  if (!docsResp || docsResp.documents.length === 0) {
-    console.log('\nNo documents in this vault. Add one via /documents → Add to vault, then re-run.');
+  let docsResp = await safe('list_documents', () => client.listDocuments(vaultId));
+  if (!docsResp) {
+    console.log('\nlist_documents failed; check key scopes.');
     return;
   }
-  console.log('  documents:');
+  console.log(`  documents (${docsResp.documents.length}):`);
   for (const d of docsResp.documents) {
     const sens = d.sensitivity ?? d.tag;
     const tagsPart = d.tags && d.tags.length ? ` [${d.tags.join(', ')}]` : '';
     console.log(`    [${d.id}] ${d.name} — ${sens}${tagsPart} (${d.size}, ${d.modified})`);
+  }
+
+  // Step 3.5 — create a brand-new document via the agent API.
+  // Exercises: write scope, rule engine (operation='create'), audit log, R2 store,
+  // text extraction, PII detection, memories ingest, vault link.
+  header('create_document · the agent uploads its own file');
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const docName = `agent-demo-${stamp}.md`;
+  const docBody = [
+    `# Agent-generated demo file`,
+    ``,
+    `Created at ${new Date().toISOString()} by the agent demo.`,
+    ``,
+    `This file proves that an autonomous agent can write into the vault using its API key.`,
+    `It contains a marker string the demo will look for on read-back: SUPRBOX_DEMO_MARKER_${stamp}.`,
+  ].join('\n');
+  const created = await safe('create_document', () =>
+    client.createDocument(vaultId, {
+      name: docName,
+      content: docBody,
+      mimeType: 'text/markdown',
+      tags: ['agent-demo'],
+    }),
+  );
+  if (created) {
+    console.log(`  → id=${created.id} name=${created.name} sensitivity=${created.sensitivity} bytes=${created.sizeBytes}`);
+
+    // Read it back via the policy gate to confirm the round-trip works.
+    const meta = await safe('read_metadata (just-created doc)', () =>
+      client.readMetadata(vaultId, created.id),
+    );
+    if (meta?.status === 'ok') {
+      console.log(`  metadata ok | policy: ${JSON.stringify(meta.policy)}`);
+    } else if (meta?.status === 'pending') {
+      console.log(`  metadata pending | approvalId=${(meta.body as { approvalId?: number }).approvalId} | policy: ${JSON.stringify(meta.policy)}`);
+    }
+
+    const content = await safe('read_content (just-created doc)', () =>
+      client.readContent(vaultId, created.id),
+    );
+    if (content?.status === 'ok') {
+      const seen = content.text.includes(`SUPRBOX_DEMO_MARKER_${stamp}`);
+      console.log(`  content ok | marker round-tripped: ${seen ? '✓' : '✗ (server may have redacted or capped)'}`);
+      console.log(`  policy: ${JSON.stringify(content.policy)}`);
+    } else if (content?.status === 'pending') {
+      console.log(`  content pending | policy: ${JSON.stringify(content.policy)}`);
+    }
+  }
+
+  // Refresh the listing so later steps see the freshly-created doc.
+  docsResp = (await safe('list_documents (refresh)', () => client.listDocuments(vaultId))) ?? docsResp;
+  if (docsResp.documents.length === 0) {
+    console.log('\nNo documents in this vault. Create-document may have failed.');
+    return;
   }
 
   // Step 4 — exercise the policy gate against EVERY document so each goes through rule eval

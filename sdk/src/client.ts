@@ -157,6 +157,46 @@ export class SuprboxClient {
     };
   }
 
+  async createDocument(
+    vaultId: number,
+    input: {
+      name: string;
+      content: string | Uint8Array;
+      mimeType?: string;
+      sensitivity?: string;
+      tags?: string[];
+    },
+  ) {
+    const bytes =
+      typeof input.content === 'string' ? new TextEncoder().encode(input.content) : input.content;
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    const contentBase64 =
+      typeof btoa === 'function' ? btoa(binary) : Buffer.from(bytes).toString('base64');
+
+    const response = await this.request(`/api/agent/vaults/${vaultId}/docs`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: input.name,
+        mime_type: input.mimeType ?? 'application/octet-stream',
+        content_base64: contentBase64,
+        sensitivity: input.sensitivity,
+        tags: input.tags,
+      }),
+    });
+    if (!response.ok) throw new Error(`create_document_failed: ${response.status}`);
+    return (await response.json()) as {
+      id: number;
+      name: string;
+      mimeType: string;
+      sizeBytes: number;
+      sensitivity: string;
+      tags: string[];
+      vault: { id: number; name: string };
+    };
+  }
+
   async writeDocument(vaultId: number, documentId: number, content: string, mimeType = 'text/plain') {
     const response = await this.request(`/api/agent/vaults/${vaultId}/docs/${documentId}`, {
       method: 'POST',

@@ -137,6 +137,7 @@ export async function evaluateForRequest(input: EvaluateInput): Promise<Evaluate
     }
 
     if (bypassSeconds > 0 || bypassForever) {
+      // Default match: same key + same document + same operation (read/write/delete).
       const conditions = [
         eq(approvals.agentKeyId, input.agentKeyId),
         eq(approvals.documentId, input.documentId),
@@ -147,12 +148,42 @@ export async function evaluateForRequest(input: EvaluateInput): Promise<Evaluate
         const since = new Date(Date.now() - bypassSeconds * 1000);
         conditions.push(gt(approvals.decidedAt, since));
       }
-      const approved = await db
+      let approved = await db
         .select()
         .from(approvals)
         .where(and(...conditions))
         .orderBy(desc(approvals.decidedAt))
         .then((__r) => __r[0]);
+
+      // For create, every retry mints a new placeholder document_id, so
+      // matching on documentId never matches across calls. Fall back to
+      // matching on (agentKey, operation='create', same vault, same name)
+      // by joining through the prior placeholder document row.
+      if (!approved && input.operation === 'create' && input.documentName) {
+        const altConditions = [
+          eq(approvals.agentKeyId, input.agentKeyId),
+          eq(approvals.operation, 'create'),
+          eq(approvals.status, 'approved'),
+          eq(documentsTable.name, input.documentName),
+          eq(documentsTable.userId, input.userId),
+          eq(documentsTable.vaultId, input.vaultId),
+        ];
+        if (!bypassForever) {
+          const since = new Date(Date.now() - bypassSeconds * 1000);
+          altConditions.push(gt(approvals.decidedAt, since));
+        }
+        approved = await db
+          .select({
+            id: approvals.id,
+            decidedAt: approvals.decidedAt,
+          })
+          .from(approvals)
+          .innerJoin(documentsTable, eq(documentsTable.id, approvals.documentId))
+          .where(and(...altConditions))
+          .orderBy(desc(approvals.decidedAt))
+          .then((__r) => __r[0]) as typeof approved;
+      }
+
       if (approved) {
         decision.outcome = 'allow';
         decision.reasons.push({ ruleId: -1, ruleTitle: `Approval #${approved.id}`, action: 'approved_bypass' });

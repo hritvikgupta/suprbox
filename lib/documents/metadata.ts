@@ -5,6 +5,24 @@ import { documents, userSettings } from '@/lib/db/schema';
 const SENSITIVITY_KEY = 'sensitivity_levels';
 export const DEFAULT_SENSITIVITY_LEVELS = ['Internal', 'Confidential', 'Restricted'];
 
+export const TAG_TO_CLASS: Record<string, string> = {
+  Internal: 'tag-internal',
+  Confidential: 'tag-confidential',
+  Restricted: 'tag-restricted',
+};
+
+export function tagClassFor(sensitivity: string | null | undefined): string {
+  return TAG_TO_CLASS[sensitivity ?? ''] || 'tag-internal';
+}
+
+export function iconForMime(mimeType: string): string {
+  if (mimeType.startsWith('image/')) return 'Image';
+  if (mimeType.includes('spreadsheet') || mimeType === 'text/csv') return 'FileSpreadsheet';
+  if (mimeType === 'application/pdf') return 'FileText';
+  if (mimeType.startsWith('text/')) return 'FileText';
+  return 'File';
+}
+
 export function parseTags(raw: string | null | undefined): string[] {
   if (!raw) return [];
   try {
