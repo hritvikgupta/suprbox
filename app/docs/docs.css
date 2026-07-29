@@ -435,20 +435,20 @@
     gap: 12px;
     margin-top: 56px;
     padding-top: 24px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid #2D3135;
   }
   .docs-body .fnav {
     display: block;
     padding: 14px 16px;
-    border: 1px solid var(--line-2);
+    border: 1px solid #3A3F45;
     border-radius: 10px;
     text-decoration: none;
     color: inherit;
-    background: var(--panel);
+    background: #2A2E33;
   }
-  .docs-body .fnav:hover { border-color: #D8D8D0; }
-  .docs-body .fnav .lbl { font-size: 11px; color: var(--ink-4); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
-  .docs-body .fnav .ttl { font-weight: 500; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .docs-body .fnav:hover { border-color: #5A6068; background: #33373D; }
+  .docs-body .fnav .lbl { font-size: 11px; color: #8B929A; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .docs-body .fnav .ttl { font-weight: 500; color: #E8EAED; display: flex; align-items: center; gap: 6px; }
   .docs-body .fnav.next { text-align: right; }
   .docs-body .fnav.next .ttl { justify-content: flex-end; }
 
