@@ -7,7 +7,7 @@
 **Suprbox sits between your documents and any AI agent that wants to read them. Every request is identified, evaluated against your rules, and logged — before a single byte leaves the vault.**
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg?style=flat-square)](LICENSE)
-[![Node](https://img.shields.io/badge/node-%E2%89%A522-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![Node](https://img.shields.io/badge/node-%E2%89%A518.18-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![Postgres](https://img.shields.io/badge/Postgres-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org)
 [![S3](https://img.shields.io/badge/S3-569A31?style=flat-square&logo=amazons3&logoColor=white)](https://aws.amazon.com/s3/)
@@ -36,7 +36,7 @@ So the control can't live in the agent. It has to live in front of the data.
 
 ## The algorithm
 
-Every read follows the same path. There is no bypass — internal callers included.
+Every agent read follows the same path.
 
 ```mermaid
 flowchart LR
@@ -90,23 +90,28 @@ Rules attach to vaults and are evaluated per request, merging into one decision:
 A `redact` decision doesn't reject the request; it changes the payload. `lib/rules/effects.ts` applies the decision to the document bundle:
 
 - **PII redaction by offset** — findings are located in the extracted text and removed in place, so the surrounding context survives.
-- **Page truncation** — content capped to a page range, reporting `truncatedPages` rather than silently shortening.
+- **Page truncation** — content capped to a page range, and the response says so rather than silently shortening.
 - **Watermarking** — released text is stamped `Released to {agentId} at {timestamp}`. If content later turns up somewhere it shouldn't, the copy names the agent that received it.
 
 ### 5 — The policy object
 
 Every response carries a description of what the gateway did:
 
-```jsonc
+```ts
 {
-  "capability": "content",
-  "redacted": true,
-  "redactedTypes": ["email", "ssn"],
-  "truncatedPages": 12,
-  "watermarkApplied": true,
-  "appliedRuleIds": ["rule_9f2…", "rule_a41…"]
+  capability:     'content',        // the rung actually served
+  appliedRuleIds: [12, 47],         // which rules fired
+  redacted:       ['email', 'ssn'], // the categories removed, not a boolean
+  watermark:      true,             // released text was stamped
+  noRawBytes:     true,             // original file withheld
+  noDownload:     false,
 }
 ```
+
+It travels as `x-policy-*` response headers, so the decision rides along with the
+payload on every call — including the ones that were downgraded. A request held
+for approval comes back as **HTTP 202** with `status: 'pending'`, so an agent can
+wait or move on instead of treating it as a failure.
 
 That matters more than it looks. An agent that receives a redacted document but is *told* it was redacted can reason about the gap — flag it, request approval, say "I can't answer that from what I was given." An agent handed silently-truncated text will confidently answer from a hole in the evidence.
 
@@ -157,7 +162,6 @@ Full client surface: `listVaults`, `openSession`, `listDocuments`, `readMetadata
 
 A runnable example lives in [`agent-demo/`](agent-demo) — it walks the ladder and prints the `policy` object after each call, so you can watch exactly which rules fired.
 
-<img src="docs/assets/docs.jpg" alt="The Suprbox documentation site" width="100%" />
 
 ---
 
@@ -179,7 +183,7 @@ A runnable example lives in [`agent-demo/`](agent-demo) — it walks the ladder 
 
 ## Quick start
 
-**Requirements:** Node ≥ 22, Postgres ([Neon](https://neon.tech) has a free tier) and an S3-compatible bucket.
+**Requirements:** Node ≥ 18.18 (Next.js 15), Postgres ([Neon](https://neon.tech) has a free tier) and an S3-compatible bucket.
 
 ```bash
 git clone https://github.com/hritvikgupta/suprbox.git
