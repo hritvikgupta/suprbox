@@ -38,26 +38,8 @@ So the control can't live in the agent. It has to live in front of the data.
 
 Every agent read follows the same path.
 
-```mermaid
-flowchart LR
-    AGENT["Agent<br/>sb_live_xxx.yyy"] --> AUTH{"1 Authenticate<br/>API key → agent identity"}
-    AUTH -->|"unknown"| DENY["Deny"]
-    AUTH -->|"known"| LEASE["2 Session lease<br/>optional, per vault"]
-    LEASE --> POLICY{"3 Load policy<br/>vault + document + operation"}
-    POLICY -->|"deny"| DENY
-    POLICY -->|"require_approval"| APPR["Approval<br/>human in the loop"]
-    POLICY -->|"allow / redact"| SHAPE["4 Shape response<br/>redact · truncate · watermark"]
-    APPR -->|"granted"| SHAPE
-    APPR -->|"refused"| DENY
-    SHAPE --> OUT(["Payload + policy object"])
-    DENY --> AUDIT[("5 Audit<br/>every attempt, allowed or not")]
-    OUT --> AUDIT
+<img src="docs/assets/diagram-1.svg" alt="Architecture diagram" width="100%" />
 
-    classDef n fill:#F6F8FA,stroke:#C6CDD5,color:#16191D
-    classDef h fill:#FDF0EC,stroke:#E14D2A,color:#16191D
-    class AGENT,LEASE,SHAPE,OUT,APPR n
-    class AUTH,POLICY,DENY,AUDIT h
-```
 
 ### 1 — Agents are first-class principals
 
