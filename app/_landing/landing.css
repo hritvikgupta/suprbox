@@ -950,7 +950,8 @@ html { scroll-behavior: smooth; }
 .box-ai-page .footer {
   margin: 80px 32px 0;
   padding: 36px 56px 56px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid rgba(0,0,0,0.06);
+  background: rgba(255,255,255,0.45);
   display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px;
   font-size: 13px; color: var(--ink-2);
 }
