@@ -32,15 +32,15 @@ const proj = (x: number, y: number, z: number): [number, number] => [
 
 const SLAB_CY = (W + D) * 0.25 - T / 2;
 
-const INK = '#1a1a1a';
-const INK_2 = '#6b6b6b';
-const PAPER = '#f4f1e6';
-const ACC_T = '#d6d6d6';
-const ACC_R = '#9e9e9e';
-const ACC_L = '#6e6e6e';
-const TOP_F = '#fbf9f1';
-const RGT_F = '#ece8d6';
-const LFT_F = '#dcd6bf';
+const INK = '#d4d4d4';
+const INK_2 = '#999999';
+const PAPER = '#181818';
+const ACC_T = '#4a4a4a';
+const ACC_R = '#555555';
+const ACC_L = '#333333';
+const TOP_F = '#222222';
+const RGT_F = '#1c1c1c';
+const LFT_F = '#151515';
 
 const explodedY = (i: number) => CY + (i - (N - 1) / 2) * (T + GAP);
 const stackedY = (i: number) => CY + (i - (N - 1) / 2) * T;

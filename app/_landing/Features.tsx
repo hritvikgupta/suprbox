@@ -62,8 +62,8 @@ const FEATURES_BOT = [
   },
 ];
 
-const INK = '#1a1a1a';
-const INK_2 = '#6b6b6b';
+const INK = '#d4d4d4';
+const INK_2 = '#999999';
 
 const illoStyle: React.CSSProperties = {
   position: 'absolute',
@@ -93,9 +93,9 @@ function tiltWrap(children: React.ReactNode, key: string) {
           transform: 'rotateX(48deg) rotateZ(-14deg)',
           transformStyle: 'preserve-3d',
           maskImage:
-            'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.6) 60%, rgba(0,0,0,0) 100%)',
+            'linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.5) 60%, rgba(0,0,0,0) 100%)',
           WebkitMaskImage:
-            'linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.6) 60%, rgba(0,0,0,0) 100%)',
+            'linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.5) 60%, rgba(0,0,0,0) 100%)',
         }}
       >
         {children}
@@ -121,7 +121,7 @@ function pill(
         fontSize: 12,
         letterSpacing: '0.04em',
         whiteSpace: 'nowrap',
-        boxShadow: '0 6px 14px -8px rgba(26, 26, 26, 0.35)',
+        boxShadow: '0 6px 14px -8px rgba(0, 0, 0, 0.5)',
         ...opts.style,
       }}
     >
@@ -187,7 +187,7 @@ function IlloDetector() {
           email ={' '}
           <span
             style={{
-              background: 'rgba(26,26,26,0.15)',
+              background: 'rgba(212,212,212,0.1)',
               borderBottom: `1.5px solid ${INK}`,
               padding: '0 4px',
             }}
@@ -199,7 +199,7 @@ function IlloDetector() {
           card ={' '}
           <span
             style={{
-              background: 'rgba(26,26,26,0.15)',
+              background: 'rgba(212,212,212,0.1)',
               borderBottom: `1.5px solid ${INK}`,
               padding: '0 4px',
             }}
@@ -211,7 +211,7 @@ function IlloDetector() {
           token ={' '}
           <span
             style={{
-              background: 'rgba(26,26,26,0.15)',
+              background: 'rgba(212,212,212,0.1)',
               borderBottom: `1.5px solid ${INK}`,
               padding: '0 4px',
             }}
@@ -334,7 +334,7 @@ function IlloTimeWindow() {
               key={h}
               style={{
                 height: 28,
-                background: allowed ? INK : 'rgba(26, 26, 26, 0.12)',
+                background: allowed ? INK : 'rgba(212, 212, 212, 0.12)',
                 borderRadius: 2,
               }}
             />
@@ -361,7 +361,7 @@ function IlloReadScope() {
             border: `1.4px solid ${INK}`,
             borderRadius: 8,
             padding: 10,
-            background: '#fff',
+            background: '#222222',
             fontFamily: '"IBM Plex Mono", ui-monospace, monospace',
             fontSize: 12,
             color: INK,
@@ -380,7 +380,7 @@ function IlloReadScope() {
             <div
               style={{
                 height: 4,
-                background: 'rgba(26,26,26,0.18)',
+                background: 'rgba(212,212,212,0.12)',
                 borderRadius: 2,
                 marginTop: 6,
               }}
@@ -388,7 +388,7 @@ function IlloReadScope() {
             <div
               style={{
                 height: 4,
-                background: 'rgba(26,26,26,0.18)',
+                background: 'rgba(212,212,212,0.12)',
                 borderRadius: 2,
                 marginTop: 4,
                 width: '70%',
@@ -416,7 +416,7 @@ function IlloCopyProtect() {
           bottom: '14%',
           border: `1.4px solid ${INK}`,
           borderRadius: 8,
-          background: '#fff',
+          background: '#222222',
           padding: 12,
           display: 'flex',
           flexDirection: 'column',
@@ -424,10 +424,10 @@ function IlloCopyProtect() {
           overflow: 'hidden',
         }}
       >
-        <div style={{ height: 5, background: 'rgba(26,26,26,0.18)', borderRadius: 2 }} />
-        <div style={{ height: 5, background: 'rgba(26,26,26,0.18)', borderRadius: 2, width: '70%' }} />
-        <div style={{ height: 5, background: 'rgba(26,26,26,0.18)', borderRadius: 2 }} />
-        <div style={{ height: 5, background: 'rgba(26,26,26,0.18)', borderRadius: 2, width: '55%' }} />
+        <div style={{ height: 5, background: 'rgba(212,212,212,0.12)', borderRadius: 2 }} />
+        <div style={{ height: 5, background: 'rgba(212,212,212,0.12)', borderRadius: 2, width: '70%' }} />
+        <div style={{ height: 5, background: 'rgba(212,212,212,0.12)', borderRadius: 2 }} />
+        <div style={{ height: 5, background: 'rgba(212,212,212,0.12)', borderRadius: 2, width: '55%' }} />
         <div
           style={{
             position: 'absolute',
@@ -469,7 +469,7 @@ function IlloSessionTtl() {
           height: 130,
           borderRadius: '50%',
           border: `1.6px solid ${INK}`,
-          background: '#fff',
+          background: '#222222',
         }}
       >
         {ticks.map((_, i) => {

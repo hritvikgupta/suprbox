@@ -48,7 +48,7 @@ export default function OurApproach() {
       ref={containerRef}
       style={{
         background: '#0b0b0d',
-        color: '#f4f1e6',
+        color: '#d4d4d4',
         position: 'relative',
         height: `${STEPS.length * 100}vh`,
       }}
@@ -75,7 +75,7 @@ export default function OurApproach() {
                 letterSpacing: '-0.02em',
                 lineHeight: 1.05,
                 margin: 0,
-                color: '#f4f1e6',
+                color: '#d4d4d4',
               }}
             >
               Our Approach
@@ -86,7 +86,7 @@ export default function OurApproach() {
                 fontFamily: '"JetBrains Mono", monospace',
                 fontSize: 11,
                 letterSpacing: '0.18em',
-                color: '#9aa0ad',
+                color: '#999999',
               }}
             >
               {String(active + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}
@@ -96,7 +96,7 @@ export default function OurApproach() {
                 marginTop: 12,
                 width: 64,
                 height: 1,
-                background: 'rgba(244,241,230,0.18)',
+                background: 'rgba(212,212,212,0.18)',
                 position: 'relative',
               }}
             >
@@ -105,7 +105,7 @@ export default function OurApproach() {
                   position: 'absolute',
                   inset: 0,
                   width: `${((active + 1) / STEPS.length) * 100}%`,
-                  background: '#f4f1e6',
+                  background: '#d4d4d4',
                   transition: 'width 300ms ease-out',
                 }}
               />
@@ -144,7 +144,7 @@ export default function OurApproach() {
                     fontFamily: '"JetBrains Mono", monospace',
                     fontSize: 12,
                     letterSpacing: '0.22em',
-                    color: '#9aa0ad',
+                    color: '#999999',
                     marginBottom: 24,
                   }}
                 >
@@ -155,7 +155,7 @@ export default function OurApproach() {
                     fontFamily: 'Inter, system-ui, sans-serif',
                     fontSize: 'clamp(28px, 2.6vw, 40px)',
                     lineHeight: 1.32,
-                    color: '#f4f1e6',
+                    color: '#d4d4d4',
                     margin: 0,
                     letterSpacing: '-0.015em',
                     fontWeight: 400,

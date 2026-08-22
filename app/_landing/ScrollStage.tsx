@@ -7,7 +7,7 @@ export default function ScrollStage({
   width = 1920,
   height = 1080,
   duration = 5,
-  background = '#f4f1e6',
+  background = '#181818',
   scrollHeight = '320vh',
   children,
 }: {
