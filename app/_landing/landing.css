@@ -224,6 +224,7 @@ html { scroll-behavior: smooth; }
 .box-ai-page .hero-card h1 .hl {
   background: var(--accent);
   box-shadow: 0.18em 0 0 var(--accent), -0.18em 0 0 var(--accent);
+  color: #1a1a1a;
 }
 .box-ai-page .hero-card .lede {
   text-align: center;
@@ -303,6 +304,26 @@ html { scroll-behavior: smooth; }
 }
 @media (max-width: 1100px) {
   .box-ai-page .logo-wall { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ---------- Hero (dark theme) ---------- */
+.box-ai-page .hero-card {
+  --ink: #f4f1e6;
+  --ink-2: #b8b2a1;
+  --ink-3: #837d6c;
+  --line: #333127;
+  --line-2: #403d30;
+  --paper: #17160f;
+  --paper-2: #232116;
+  color: var(--ink);
+  background:
+    repeating-linear-gradient(45deg, transparent 0 18px, rgba(244,241,230,0.035) 18px 19px),
+    linear-gradient(180deg, #1c1b12, #15140d);
+  background-blend-mode: normal;
+}
+.box-ai-page .hero-card .kbd-btn.solid .kbd {
+  background: rgba(0,0,0,0.08);
+  border-color: rgba(0,0,0,0.14);
 }
 
 /* Floating elements */
