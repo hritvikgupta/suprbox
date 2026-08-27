@@ -946,13 +946,24 @@ html { scroll-behavior: smooth; }
   flex-wrap: wrap;
 }
 
-/* Footer */
+/* ---------- Footer (light theme) ---------- */
 .box-ai-page .footer {
-  margin: 80px 32px 0;
+  --ink: #1a1a1a;
+  --ink-2: #6b6b6b;
+  --ink-3: #a3a3a3;
+  --line: #e5e1d4;
+  --line-2: #d8d3c2;
+  --paper: #f4f1e6;
+  --paper-2: #ece8d9;
+  margin: 80px 32px 32px;
   padding: 36px 56px 56px;
-  border-top: 1px solid var(--line);
+  border: 1px solid var(--line);
   display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px;
   font-size: 13px; color: var(--ink-2);
+  background:
+    linear-gradient(rgba(250,248,238,0.9), rgba(250,248,238,0.9)),
+    repeating-linear-gradient(45deg, transparent 0 18px, rgba(0,0,0,0.025) 18px 19px);
+  background-blend-mode: normal, multiply;
 }
 .box-ai-page .footer h4 {
   color: var(--ink); margin: 0 0 14px;
