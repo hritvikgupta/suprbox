@@ -196,10 +196,10 @@ html { scroll-behavior: smooth; }
 .box-ai-page .hero-card {
   margin: 20px 24px 0;
   padding: 24px 32px 32px;
-  border: 1px solid var(--line);
+  border: 1px solid rgba(255,255,255,0.08);
   background:
-    linear-gradient(var(--paper), var(--paper)),
-    repeating-linear-gradient(45deg, transparent 0 18px, rgba(0,0,0,0.025) 18px 19px);
+    linear-gradient(#1a1a1a, #1a1a1a),
+    repeating-linear-gradient(45deg, transparent 0 18px, rgba(255,255,255,0.025) 18px 19px);
   background-blend-mode: normal, multiply;
   position: relative;
 }
@@ -220,6 +220,7 @@ html { scroll-behavior: smooth; }
   font-weight: 600;
   text-align: center;
   max-width: 760px;
+  color: #fff;
 }
 .box-ai-page .hero-card h1 .hl {
   background: var(--accent);
@@ -228,7 +229,7 @@ html { scroll-behavior: smooth; }
 .box-ai-page .hero-card .lede {
   text-align: center;
   font-size: 14px; line-height: 1.55;
-  color: var(--ink-2);
+  color: rgba(255,255,255,0.55);
   max-width: 600px; margin: 0 auto;
 }
 .box-ai-page .hero-card .cta-row {
@@ -239,17 +240,48 @@ html { scroll-behavior: smooth; }
 }
 
 /* Logo wall */
-.box-ai-page .logo-wall-label {
+.box-ai-page .hero-card .logo-wall-label {
   margin-top: 56px;
   padding-top: 28px;
-  border-top: 1px dashed var(--line-2);
+  border-top: 1px dashed rgba(255,255,255,0.12);
   text-align: center;
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  color: rgba(255,255,255,0.4);
   margin-bottom: 24px;
+}
+.box-ai-page .hero-card .logo-wall {
+  color: rgba(255,255,255,0.5);
+}
+.box-ai-page .hero-card .logo-wall .logo:hover { color: #fff; }
+.box-ai-page .hero-card .brand-tile {
+  color: rgba(255,255,255,0.5);
+}
+.box-ai-page .hero-card .brand-tile:hover {
+  color: #fff;
+}
+.box-ai-page .hero-card .kbd-btn.solid {
+  background: #fff;
+  color: #1a1a1a;
+  border-color: #fff;
+}
+.box-ai-page .hero-card .kbd-btn.solid:hover {
+  background: rgba(255,255,255,0.85);
+}
+.box-ai-page .hero-card .kbd-btn:not(.solid) {
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.85);
+  border-color: rgba(255,255,255,0.15);
+}
+.box-ai-page .hero-card .kbd-btn:not(.solid):hover {
+  background: rgba(255,255,255,0.14);
+}
+.box-ai-page .hero-card .kbd-btn:not(.solid) .kbd {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.6);
 }
 .box-ai-page .logo-wall {
   padding-top: 0;
