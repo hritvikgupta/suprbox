@@ -3,19 +3,20 @@
 import React from 'react';
 
 const SBP = {
-  ink: '#0f1115',
-  ink2: '#5a5f6b',
-  ink3: '#9aa0ad',
-  line: '#e6e3da',
-  line2: '#d4d0c4',
-  paper: '#f5f2e8',
-  paperWarm: '#efece1',
-  surface: '#ffffff',
-  brand: '#0f1115',
-  brand2: '#3a3a3a',
-  brandTint: 'rgba(15,17,21,0.06)',
-  good: '#1f8a5b',
-  bad: '#b8412f',
+  ink: '#e6e6e6',
+  ink2: '#999999',
+  ink3: '#666666',
+  line: '#2a2a2a',
+  line2: '#333333',
+  paper: '#131313',
+  paperWarm: '#1a1a1a',
+  surface: '#1c1c1c',
+  brand: '#ffffff',
+  brand2: '#cccccc',
+  brandTint: 'rgba(255,255,255,0.06)',
+  good: '#4ade80',
+  bad: '#f87171',
+
 };
 
 type SourceKind = 'doc' | 'json' | 'table' | 'image' | 'cloud' | 'mail';
