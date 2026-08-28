@@ -32,15 +32,15 @@ const proj = (x: number, y: number, z: number): [number, number] => [
 
 const SLAB_CY = (W + D) * 0.25 - T / 2;
 
-const INK = '#1a1a1a';
-const INK_2 = '#6b6b6b';
-const PAPER = '#f4f1e6';
-const ACC_T = '#d6d6d6';
-const ACC_R = '#9e9e9e';
-const ACC_L = '#6e6e6e';
-const TOP_F = '#fbf9f1';
-const RGT_F = '#ece8d6';
-const LFT_F = '#dcd6bf';
+const INK = '#ece9dd';
+const INK_2 = '#a6a396';
+const PAPER = '#111110';
+const ACC_T = '#4a483f';
+const ACC_R = '#33312a';
+const ACC_L = '#211f1a';
+const TOP_F = '#201f1a';
+const RGT_F = '#191814';
+const LFT_F = '#121110';
 
 const explodedY = (i: number) => CY + (i - (N - 1) / 2) * (T + GAP);
 const stackedY = (i: number) => CY + (i - (N - 1) / 2) * T;
@@ -169,7 +169,7 @@ function CoreDetail() {
         cy={center[1]}
         rx={innerR * C30}
         ry={innerR * S30}
-        fill="#fff"
+        fill="#111110"
         stroke={INK}
         strokeWidth={1.6}
       />
@@ -202,7 +202,7 @@ function PolicyDetail() {
   const c = proj(W - 70, 70, T);
   return (
     <g transform={`translate(${c[0]}, ${c[1]})`}>
-      <rect x={-10} y={-4} width={20} height={14} fill="#fff" stroke={INK} strokeWidth={1.4} />
+      <rect x={-10} y={-4} width={20} height={14} fill="#111110" stroke={INK} strokeWidth={1.4} />
       <path d={`M -6 -4 v -6 a 6 6 0 0 1 12 0 v 6`} fill="none" stroke={INK} strokeWidth={1.4} />
     </g>
   );
@@ -278,7 +278,7 @@ function IdentityDetail() {
   const c2 = proj(W - 70, D / 2, T);
   return (
     <g>
-      <circle cx={c[0]} cy={c[1]} r="14" fill="#fff" stroke={INK} strokeWidth={1.4} />
+      <circle cx={c[0]} cy={c[1]} r="14" fill="#111110" stroke={INK} strokeWidth={1.4} />
       <circle cx={c[0]} cy={c[1]} r="5" fill="none" stroke={INK} strokeWidth={1.2} />
       <line
         x1={c[0] + 12}

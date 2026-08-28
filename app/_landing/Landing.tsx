@@ -62,7 +62,7 @@ function TopNav() {
   return (
     <header className="topnav">
       <div className="brand-cell" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <img src="/suprbox-icon-black.png" alt="" width={22} height={22} style={{ display: 'block' }} />
+        <img src="/suprbox-icon-white.png" alt="" width={22} height={22} style={{ display: 'block' }} />
         <span
           className="brand-name"
           style={{
@@ -443,7 +443,7 @@ function Footer() {
             marginBottom: 10,
           }}
         >
-          <img src="/suprbox-icon-black.png" alt="" width={26} height={26} style={{ display: 'block' }} />
+          <img src="/suprbox-icon-white.png" alt="" width={26} height={26} style={{ display: 'block' }} />
           <span>suprbox</span>
         </div>
         <div>The secure storage fabric for autonomous agents.</div>
@@ -545,7 +545,7 @@ export default function Landing() {
             width={1920}
             height={1080}
             duration={5}
-            background="#f4f1e6"
+            background="#111110"
             scrollHeight="360vh"
           >
             <BoxScene />
