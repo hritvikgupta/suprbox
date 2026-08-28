@@ -4,15 +4,15 @@ html { scroll-behavior: smooth; }
 
 .box-ai-page {
   overflow-x: clip;
-  --ink: #1a1a1a;
-  --ink-2: #6b6b6b;
-  --ink-3: #a3a3a3;
-  --line: #e5e1d4;
-  --line-2: #d8d3c2;
-  --paper: #f4f1e6;
-  --paper-2: #ece8d9;
+  --ink: #f2f0e6;
+  --ink-2: #a6a396;
+  --ink-3: #6e6c62;
+  --line: #2c2a24;
+  --line-2: #3a382f;
+  --paper: #111110;
+  --paper-2: #1b1a17;
   --accent: #fff05a;
-  --brand: #1a1a1a;
+  --brand: #f2f0e6;
 
   background: var(--paper);
   color: var(--ink);
@@ -22,6 +22,9 @@ html { scroll-behavior: smooth; }
   min-height: 100vh;
 }
 
+/* Keep the page background dark even outside .box-ai-page (overscroll) */
+body:has(.box-ai-page) { background: #111110; }
+
 .box-ai-page * { box-sizing: border-box; }
 .box-ai-page a { color: inherit; text-decoration: none; }
 .box-ai-page button { font-family: inherit; cursor: pointer; }
@@ -30,9 +33,9 @@ html { scroll-behavior: smooth; }
 .box-ai-page .bg-hex {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background-image:
-    linear-gradient(120deg, transparent 49.5%, rgba(0,0,0,0.035) 49.5%, rgba(0,0,0,0.035) 50.5%, transparent 50.5%),
-    linear-gradient(60deg, transparent 49.5%, rgba(0,0,0,0.035) 49.5%, rgba(0,0,0,0.035) 50.5%, transparent 50.5%),
-    linear-gradient(0deg, transparent 49.5%, rgba(0,0,0,0.025) 49.5%, rgba(0,0,0,0.025) 50.5%, transparent 50.5%);
+    linear-gradient(120deg, transparent 49.5%, rgba(255,255,255,0.045) 49.5%, rgba(255,255,255,0.045) 50.5%, transparent 50.5%),
+    linear-gradient(60deg, transparent 49.5%, rgba(255,255,255,0.045) 49.5%, rgba(255,255,255,0.045) 50.5%, transparent 50.5%),
+    linear-gradient(0deg, transparent 49.5%, rgba(255,255,255,0.03) 49.5%, rgba(255,255,255,0.03) 50.5%, transparent 50.5%);
   background-size: 64px 110px;
   opacity: 0.5;
 }
@@ -96,7 +99,7 @@ html { scroll-behavior: smooth; }
 }
 .box-ai-page .kbd-btn:hover { background: var(--paper-2); border-color: var(--ink-3); }
 .box-ai-page .kbd-btn.solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.box-ai-page .kbd-btn.solid:hover { background: #000; }
+.box-ai-page .kbd-btn.solid:hover { background: #ffffff; }
 .box-ai-page .kbd-btn .kbd {
   display: inline-block;
   min-width: 22px; padding: 2px 6px;
@@ -199,7 +202,7 @@ html { scroll-behavior: smooth; }
   border: 1px solid var(--line);
   background:
     linear-gradient(var(--paper), var(--paper)),
-    repeating-linear-gradient(45deg, transparent 0 18px, rgba(0,0,0,0.025) 18px 19px);
+    repeating-linear-gradient(45deg, transparent 0 18px, rgba(255,255,255,0.035) 18px 19px);
   background-blend-mode: normal, multiply;
   position: relative;
 }
@@ -224,6 +227,7 @@ html { scroll-behavior: smooth; }
 .box-ai-page .hero-card h1 .hl {
   background: var(--accent);
   box-shadow: 0.18em 0 0 var(--accent), -0.18em 0 0 var(--accent);
+  color: #161511;
 }
 .box-ai-page .hero-card .lede {
   text-align: center;
@@ -316,7 +320,7 @@ html { scroll-behavior: smooth; }
   background: var(--paper);
   border-radius: 10px;
   font-size: 13px; color: var(--ink);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.45);
 }
 .box-ai-page .hire-pill .emoji { font-size: 14px; }
 
@@ -352,7 +356,7 @@ html { scroll-behavior: smooth; }
   background: var(--paper);
   border: 1px solid var(--line-2);
   border-radius: 10px;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
 }
 .box-ai-page .float-input input {
   flex: 1; border: none; outline: none; background: transparent;
@@ -436,8 +440,8 @@ html { scroll-behavior: smooth; }
   flex: 1;
 }
 .box-ai-page .flow-code .c-key { color: var(--ink); font-weight: 600; }
-.box-ai-page .flow-code .c-str { color: #6b6b6b; }
-.box-ai-page .flow-code .c-num { color: #1a1a1a; font-weight: 600; }
+.box-ai-page .flow-code .c-str { color: #a6a396; }
+.box-ai-page .flow-code .c-num { color: #f2f0e6; font-weight: 600; }
 .box-ai-page .flow-checks {
   list-style: none;
   margin: 0;
@@ -461,17 +465,17 @@ html { scroll-behavior: smooth; }
 .box-ai-page .flow-checks code {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 11.5px;
-  background: rgba(0,0,0,0.05);
+  background: rgba(255,255,255,0.08);
   padding: 1px 5px;
   border-radius: 3px;
 }
 .box-ai-page .flow-checks .ok {
   display: inline-block; width: 14px; flex-shrink: 0;
-  color: #2f6f3a; font-weight: 700;
+  color: #7fd39a; font-weight: 700;
 }
 .box-ai-page .flow-checks .warn {
   display: inline-block; width: 14px; flex-shrink: 0;
-  color: #a06e0a; font-weight: 700;
+  color: #e5c063; font-weight: 700;
 }
 .box-ai-page .flow-card {
   border: 1px solid var(--line);
@@ -513,7 +517,7 @@ html { scroll-behavior: smooth; }
 .box-ai-page .warn-pill {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--ink);
+  color: #161511;
 }
 .box-ai-page .flow-meta {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
@@ -592,7 +596,7 @@ html { scroll-behavior: smooth; }
   position: relative;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.035);
   padding: 22px 22px 0;
   height: 320px;
   overflow: hidden;
@@ -601,7 +605,7 @@ html { scroll-behavior: smooth; }
 .box-ai-page .feat-card:hover {
   border-color: var(--ink-3);
   transform: translateY(-2px);
-  background: rgba(255,255,255,0.6);
+  background: rgba(255,255,255,0.07);
 }
 .box-ai-page .feat-title {
   font-size: 19px; letter-spacing: -0.005em;
@@ -872,7 +876,7 @@ html { scroll-behavior: smooth; }
   padding: 3px 8px;
   border-radius: 999px;
   background: var(--accent);
-  color: var(--ink);
+  color: #161511;
 }
 .box-ai-page .tier-price {
   display: flex; align-items: baseline; gap: 6px;
@@ -935,6 +939,7 @@ html { scroll-behavior: smooth; }
 .box-ai-page .final-h .hl {
   background: var(--accent);
   box-shadow: 0.18em 0 0 var(--accent), -0.18em 0 0 var(--accent);
+  color: #161511;
 }
 .box-ai-page .final-sub {
   font-size: 15px; color: var(--ink-2);
@@ -987,6 +992,7 @@ html { scroll-behavior: smooth; }
   width: 100%;
   background: #111111;
   color: #ffffff;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
   z-index: 60;
 }
 .box-ai-page .launch-strip {

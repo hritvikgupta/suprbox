@@ -3,19 +3,19 @@
 import React from 'react';
 
 const SBP = {
-  ink: '#0f1115',
-  ink2: '#5a5f6b',
-  ink3: '#9aa0ad',
-  line: '#e6e3da',
-  line2: '#d4d0c4',
-  paper: '#f5f2e8',
-  paperWarm: '#efece1',
-  surface: '#ffffff',
-  brand: '#0f1115',
-  brand2: '#3a3a3a',
-  brandTint: 'rgba(15,17,21,0.06)',
-  good: '#1f8a5b',
-  bad: '#b8412f',
+  ink: '#ece9dd',
+  ink2: '#a6a396',
+  ink3: '#6e6c62',
+  line: '#2c2a24',
+  line2: '#3a382f',
+  paper: '#111110',
+  paperWarm: '#1e1d19',
+  surface: '#191815',
+  brand: '#ece9dd',
+  brand2: '#c9c6b8',
+  brandTint: 'rgba(236,233,221,0.10)',
+  good: '#4ade80',
+  bad: '#f87171',
 };
 
 type SourceKind = 'doc' | 'json' | 'table' | 'image' | 'cloud' | 'mail';
@@ -122,7 +122,7 @@ function SrcIcon({ kind, color = SBP.brand }: { kind: SourceKind; color?: string
 
 function Packet({ size = 24 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 26 26" style={{ filter: 'drop-shadow(0 4px 8px rgba(15,17,21,0.18))' }}>
+    <svg width={size} height={size} viewBox="0 0 26 26" style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.55))' }}>
       <rect x="2" y="2" width="22" height="22" rx="2" fill={SBP.surface} stroke={SBP.brand} strokeWidth="1.4" />
       <line x1="2.5" y1="9" x2="23.5" y2="9" stroke={SBP.brand} strokeWidth="1" />
       <circle cx="13" cy="16" r="2.8" fill={SBP.brand} />
@@ -144,7 +144,7 @@ function VaultMark({ pulse = 0 }: { pulse?: number }) {
         background: SBP.surface,
         border: `1px solid ${SBP.line2}`,
         borderRadius: 4,
-        boxShadow: `0 1px 0 rgba(0,0,0,0.02), 0 16px 40px rgba(15,17,21,${0.10 + pulse * 0.12})`,
+        boxShadow: `0 1px 0 rgba(0,0,0,0.3), 0 16px 40px rgba(0,0,0,${0.25 + pulse * 0.2})`,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -168,7 +168,7 @@ function VaultMark({ pulse = 0 }: { pulse?: number }) {
           border: `2.2px solid ${accent}`,
           borderRadius: 2,
           position: 'relative',
-          background: `rgba(15,17,21,${0.04 + pulse * 0.08})`,
+          background: `rgba(236,233,221,${0.05 + pulse * 0.08})`,
         }}
       >
         <div style={{ position: 'absolute', inset: 12, border: `1.8px solid ${accent}`, borderRadius: 1, opacity: 0.7 }} />
@@ -364,7 +364,7 @@ function AgentRow({
             borderRadius: 3,
             border: `1px solid ${verdictColor}`,
             color: verdictColor,
-            background: isAllow ? 'rgba(31,138,91,0.08)' : 'rgba(184,65,47,0.08)',
+            background: isAllow ? 'rgba(74,222,128,0.12)' : 'rgba(248,113,113,0.12)',
             opacity: verdictReveal,
             textTransform: 'uppercase',
           }}
@@ -543,11 +543,11 @@ export default function SuperboxPipeline() {
               justifyContent: 'center',
               transform: `scale(${1 + 0.04 * vaultPulse})`,
               transition: 'transform 240ms ease-out',
-              filter: `drop-shadow(0 16px 40px rgba(15,17,21,${0.10 + vaultPulse * 0.12}))`,
+              filter: `drop-shadow(0 16px 40px rgba(0,0,0,${0.25 + vaultPulse * 0.2}))`,
             }}
           >
             <img
-              src="/suprbox-icon-black.png"
+              src="/suprbox-icon-white.png"
               alt="suprbox"
               width={170}
               height={170}
